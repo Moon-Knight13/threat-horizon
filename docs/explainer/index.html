@@ -3,48 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude Secure Template — what it is &amp; how it works</title>
+<title>Threat Horizon — multi-domain intelligence aggregation</title>
 <style>
   :root {
-    --ground: #EEF1F4;
-    --surface: #F8FAFB;
-    --ink: #14171C;
-    --ink-soft: #47515C;
-    --steel: #3B4A5A;
-    --steel-soft: #8695A3;
-    --line: #D3DAE0;
-    --accent: #E4572E;
-    --accent-ink: #B83E1B;
-    --gate: #2E7D5B;
+    --ground: #EBEEF2;
+    --surface: #F5F7FA;
+    --ink: #0F1318;
+    --ink-soft: #3D4854;
+    --steel: #2C3E50;
+    --steel-soft: #728DA0;
+    --line: #CBD5E0;
+    --accent: #0D7377;
+    --accent-ink: #095B5E;
+    --accent-glow: #11999E;
+    --personal: #06B6D4;
+    --business: #8B5CF6;
+    --defence: #DC2626;
+    --grade-a: #059669;
+    --grade-b: #D97706;
+    --grade-c: #9CA3AF;
     --radius: 10px;
-    --maxw: 68ch;
+    --maxw: 70ch;
     --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, "Cascadia Code", monospace;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --ground: #101318;
-      --surface: #171B22;
-      --ink: #E7ECF1;
-      --ink-soft: #9AA6B2;
+    :root:not([data-theme="light"]) {
+      --ground: #0B0E13;
+      --surface: #131820;
+      --ink: #E2E8F0;
+      --ink-soft: #94A3B8;
       --steel: #7C93A8;
-      --steel-soft: #5A6B7A;
-      --line: #262D36;
-      --accent: #FF6B3D;
-      --accent-ink: #FF8259;
-      --gate: #4FB08A;
+      --steel-soft: #4A5D6F;
+      --line: #1E293B;
+      --accent: #14B8A6;
+      --accent-ink: #2DD4BF;
+      --accent-glow: #14B8A6;
+      --personal: #22D3EE;
+      --business: #A78BFA;
+      --defence: #F87171;
+      --grade-a: #34D399;
+      --grade-b: #FBBF24;
+      --grade-c: #6B7280;
     }
   }
-  :root[data-theme="light"] {
-    --ground: #EEF1F4; --surface: #F8FAFB; --ink: #14171C; --ink-soft: #47515C;
-    --steel: #3B4A5A; --steel-soft: #8695A3; --line: #D3DAE0;
-    --accent: #E4572E; --accent-ink: #B83E1B; --gate: #2E7D5B;
-  }
   :root[data-theme="dark"] {
-    --ground: #101318; --surface: #171B22; --ink: #E7ECF1; --ink-soft: #9AA6B2;
-    --steel: #7C93A8; --steel-soft: #5A6B7A; --line: #262D36;
-    --accent: #FF6B3D; --accent-ink: #FF8259; --gate: #4FB08A;
+    --ground: #0B0E13;
+    --surface: #131820;
+    --ink: #E2E8F0;
+    --ink-soft: #94A3B8;
+    --steel: #7C93A8;
+    --steel-soft: #4A5D6F;
+    --line: #1E293B;
+    --accent: #14B8A6;
+    --accent-ink: #2DD4BF;
+    --accent-glow: #14B8A6;
+    --personal: #22D3EE;
+    --business: #A78BFA;
+    --defence: #F87171;
+    --grade-a: #34D399;
+    --grade-b: #FBBF24;
+    --grade-c: #6B7280;
   }
 
   * { box-sizing: border-box; }
@@ -57,7 +77,7 @@
     line-height: 1.62;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 16px; }
   .mono { font-family: var(--mono); }
   .eyebrow {
     font-family: var(--mono);
@@ -80,160 +100,166 @@
     border: 1px solid var(--line); border-radius: 999px;
     padding: 5px 13px; margin-bottom: 26px;
   }
-  .badge b { color: var(--gate); font-weight: 600; }
+  .badge b { color: var(--accent); font-weight: 600; }
   h1 {
     margin: 0;
-    font-size: clamp(34px, 6.2vw, 58px);
+    font-size: clamp(32px, 6vw, 54px);
     font-weight: 680;
     letter-spacing: -0.02em;
   }
   .lede {
     margin: 22px 0 0;
-    font-size: clamp(19px, 2.6vw, 23px);
+    font-size: clamp(18px, 2.4vw, 22px);
     color: var(--ink-soft);
-    max-width: 60ch;
+    max-width: 62ch;
   }
   .lede .hl { color: var(--ink); border-bottom: 2px solid var(--accent); }
-
-  /* --- Switchboard diagram (the thesis) --- */
-  .board {
-    margin: 44px 0 8px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: clamp(22px, 4vw, 34px);
-  }
-  .board-cap { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--steel-soft); margin: 0 0 20px; }
-  .flow { display: grid; gap: 18px; }
-  .node {
-    border: 1px solid var(--line); border-radius: var(--radius);
-    background: var(--ground);
-    padding: 13px 16px;
-    font-family: var(--mono); font-size: 14px;
-  }
-  .node .k { display: block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--steel-soft); margin-bottom: 3px; }
-  .node.in { border-color: var(--steel); border-left-width: 4px; }
-  .lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .lane { text-align: center; padding: 15px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--ground); }
-  .lane .who { font-family: var(--sans); font-weight: 640; font-size: 15px; }
-  .lane .what { font-family: var(--serif); font-size: 13.5px; color: var(--ink-soft); line-height: 1.45; margin-top: 4px; display: block; }
-  .lane.human { border-top: 3px solid var(--steel); }
-  .lane.claude { border-top: 3px solid var(--accent); }
-  .lane.local { border-top: 3px solid var(--gate); }
-  .gate {
-    text-align: center; font-family: var(--mono); font-size: 13.5px;
-    border: 1px dashed var(--gate); color: var(--gate);
-    border-radius: var(--radius); padding: 12px;
-  }
-  .node.out { border-color: var(--accent); border-left-width: 4px; }
-  .rail { text-align: center; color: var(--steel-soft); font-family: var(--mono); font-size: 18px; line-height: 1; }
-  @media (prefers-reduced-motion: no-preference) {
-    .flow > * { opacity: 0; transform: translateY(8px); animation: rise 0.5s ease forwards; }
-    .flow > *:nth-child(1){animation-delay:.05s} .flow > *:nth-child(2){animation-delay:.13s}
-    .flow > *:nth-child(3){animation-delay:.21s} .flow > *:nth-child(4){animation-delay:.29s}
-    .flow > *:nth-child(5){animation-delay:.37s} .flow > *:nth-child(6){animation-delay:.45s}
-    .flow > *:nth-child(7){animation-delay:.53s}
-    @keyframes rise { to { opacity: 1; transform: none; } }
-  }
 
   /* --- Sections --- */
   section { padding: 46px 0; border-top: 1px solid var(--line); }
   section h2 { font-size: clamp(22px, 3.4vw, 29px); margin: 8px 0 4px; letter-spacing: -0.01em; }
   .section-note { color: var(--ink-soft); margin: 0 0 26px; max-width: 58ch; }
 
-  /* what / why cards */
+  /* --- Cards --- */
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
-  .card h3 { font-size: 16px; margin: 0 0 7px; }
+  .card h3 { font-size: 16px; margin: 0 0 7px; font-family: var(--sans); }
   .card p { margin: 0; font-size: 15.5px; color: var(--ink-soft); line-height: 1.5; }
 
-  /* components list */
-  .comp { display: grid; gap: 2px; }
-  .comp > div {
-    display: grid; grid-template-columns: minmax(0,10ch) 1fr; gap: 20px;
-    padding: 18px 0; border-bottom: 1px solid var(--line); align-items: baseline;
-  }
-  .comp > div:last-child { border-bottom: 0; }
-  .comp dt { font-family: var(--sans); font-weight: 640; font-size: 16px; }
-  .comp .tag { display: block; font-family: var(--mono); font-size: 11px; color: var(--steel-soft); margin-top: 5px; letter-spacing: 0.04em; }
-  .comp dd { margin: 0; font-size: 16px; color: var(--ink-soft); }
-  .comp dd b { color: var(--ink); font-weight: 600; }
+  /* --- Three Spaces --- */
+  .spaces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .space { border-radius: var(--radius); border: 1px solid var(--line); padding: 20px; background: var(--surface); }
+  .space h3 { font-family: var(--sans); font-size: 17px; margin: 0 0 4px; }
+  .space .metric { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; margin-bottom: 10px; display: block; }
+  .space p { margin: 0; font-size: 15px; color: var(--ink-soft); line-height: 1.5; }
+  .space.personal { border-top: 3px solid var(--personal); }
+  .space.personal h3 { color: var(--personal); }
+  .space.personal .metric { color: var(--personal); }
+  .space.business { border-top: 3px solid var(--business); }
+  .space.business h3 { color: var(--business); }
+  .space.business .metric { color: var(--business); }
+  .space.defence { border-top: 3px solid var(--defence); }
+  .space.defence h3 { color: var(--defence); }
+  .space.defence .metric { color: var(--defence); }
 
-  /* lifecycle — genuine sequence, so numbered */
-  .life { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; counter-reset: step; }
-  .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; position: relative; }
-  .step::before {
+  /* --- Architecture SVG --- */
+  .arch-wrap {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(20px, 4vw, 34px);
+    margin-top: 20px;
+    overflow-x: auto;
+  }
+  .arch-wrap svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+  /* --- Sources --- */
+  .sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .src { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  .src .sn { font-family: var(--sans); font-weight: 640; font-size: 15px; }
+  .src .sd { font-family: var(--mono); font-size: 11px; color: var(--steel-soft); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+  .src .sg { font-family: var(--mono); font-size: 12px; font-weight: 700; margin-top: 6px; }
+  .sg.a { color: var(--grade-a); }
+  .sg.b { color: var(--grade-b); }
+  .sg.c { color: var(--grade-c); }
+
+  /* --- Differentiators --- */
+  .diff-list { display: grid; gap: 2px; }
+  .diff-item {
+    display: grid; grid-template-columns: 3ch 1fr; gap: 14px;
+    padding: 16px 0; border-bottom: 1px solid var(--line); align-items: baseline;
+  }
+  .diff-item:last-child { border-bottom: 0; }
+  .diff-num { font-family: var(--mono); font-size: 14px; color: var(--accent); font-weight: 700; }
+  .diff-item h3 { font-family: var(--sans); font-size: 16px; margin: 0 0 4px; }
+  .diff-item p { margin: 0; font-size: 15.5px; color: var(--ink-soft); line-height: 1.5; }
+
+  /* --- Lineage chain --- */
+  .lineage {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-top: 20px;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .lineage .step { color: var(--ink); font-weight: 600; }
+  .lineage .arrow { color: var(--accent); }
+
+  /* --- Not a SIEM --- */
+  .siem-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin: 20px 0;
+  }
+  .siem-box h3 { font-family: var(--sans); font-size: 17px; margin: 0 0 8px; color: var(--accent-ink); }
+  .siem-box p { margin: 0; font-size: 15.5px; color: var(--ink-soft); line-height: 1.55; }
+
+  /* --- Tech stack --- */
+  .chiprow { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { font-family: var(--mono); font-size: 12px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--ground); color: var(--ink-soft); }
+
+  /* --- Formula --- */
+  .formula {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    overflow-x: auto;
+  }
+  .formula .var { color: var(--accent-ink); font-weight: 600; }
+  .formula .comment { color: var(--steel-soft); font-style: italic; }
+
+  /* --- Lifecycle --- */
+  .life { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; counter-reset: step; }
+  .lstep { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; position: relative; }
+  .lstep::before {
     counter-increment: step; content: counter(step, decimal-leading-zero);
     font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.05em;
   }
-  .step h3 { font-size: 15px; margin: 6px 0 4px; }
-  .step p { margin: 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.45; }
+  .lstep h3 { font-size: 15px; margin: 6px 0 4px; font-family: var(--sans); }
+  .lstep p { margin: 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.45; }
 
   footer { padding: 40px 0 72px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 15px; }
-  footer .docs { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 16px 0 24px; font-family: var(--mono); font-size: 13.5px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 16px 0 24px; font-family: var(--mono); font-size: 13.5px; }
   footer .fine { font-size: 12.5px; color: var(--steel-soft); font-family: var(--mono); }
 
-  /* --- Under the hood: diagram cluster --- */
-  .dgram { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: clamp(18px, 3.4vw, 26px); margin-top: 20px; }
-  .dgram-h { display: flex; align-items: baseline; gap: 10px; margin: 0 0 16px; flex-wrap: wrap; }
-  .dgram-h h3 { font-size: 17px; margin: 0; font-family: var(--sans); }
-  .dgram-h .path { font-family: var(--mono); font-size: 11.5px; color: var(--steel-soft); letter-spacing: 0.03em; }
-  .dgram p.d-note { margin: 14px 0 0; font-size: 14.5px; color: var(--ink-soft); }
-  .chiprow { display: flex; flex-wrap: wrap; gap: 7px; }
-  .chip { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--ground); color: var(--ink-soft); }
+  @media (prefers-reduced-motion: no-preference) {
+    .cards > *, .spaces > *, .sources > *, .diff-item, .lstep {
+      opacity: 0; transform: translateY(8px); animation: rise 0.5s ease forwards;
+    }
+    .cards > *:nth-child(1), .spaces > *:nth-child(1), .diff-item:nth-child(1), .lstep:nth-child(1) { animation-delay: .05s; }
+    .cards > *:nth-child(2), .spaces > *:nth-child(2), .diff-item:nth-child(2), .lstep:nth-child(2) { animation-delay: .12s; }
+    .cards > *:nth-child(3), .spaces > *:nth-child(3), .diff-item:nth-child(3), .lstep:nth-child(3) { animation-delay: .19s; }
+    .cards > *:nth-child(4), .diff-item:nth-child(4), .lstep:nth-child(4) { animation-delay: .26s; }
+    .cards > *:nth-child(5), .diff-item:nth-child(5), .lstep:nth-child(5) { animation-delay: .33s; }
+    .cards > *:nth-child(6), .lstep:nth-child(6) { animation-delay: .40s; }
+    .sources > *:nth-child(1){animation-delay:.03s} .sources > *:nth-child(2){animation-delay:.08s}
+    .sources > *:nth-child(3){animation-delay:.13s} .sources > *:nth-child(4){animation-delay:.18s}
+    .sources > *:nth-child(5){animation-delay:.23s} .sources > *:nth-child(6){animation-delay:.28s}
+    .sources > *:nth-child(7){animation-delay:.33s} .sources > *:nth-child(8){animation-delay:.38s}
+    @keyframes rise { to { opacity: 1; transform: none; } }
+  }
 
-  /* devcontainer anatomy */
-  .fw { border: 2px dashed var(--gate); border-radius: 10px; padding: 16px; position: relative; }
-  .fw > .fw-lbl { position: absolute; top: -10px; left: 14px; background: var(--surface); padding: 0 8px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--gate); }
-  .cbox { border: 1px solid var(--steel); border-radius: 8px; padding: 14px; }
-  .cbox .ct { font-family: var(--mono); font-size: 12px; color: var(--steel); margin-bottom: 10px; }
-  .mounts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
-  .mounts .chip { border-style: dashed; border-color: var(--steel-soft); }
-  .egress { margin-top: 14px; display: grid; gap: 8px; }
-  .egress .allow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-  .egress .allow .k { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--gate); }
-  .egress .deny { font-family: var(--mono); font-size: 12px; color: var(--accent-ink); }
-  .egress .deny b { color: var(--accent); }
-  .host-ext { margin-top: 12px; font-family: var(--mono); font-size: 12px; color: var(--ink-soft); border-top: 1px dotted var(--line); padding-top: 12px; }
-
-  /* two engines */
-  .engines { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .engine { border: 1px solid var(--line); border-radius: 8px; padding: 15px; }
-  .engine.cloud { border-top: 3px solid var(--accent); }
-  .engine.edge { border-top: 3px solid var(--gate); }
-  .engine .en-h { font-family: var(--sans); font-weight: 640; font-size: 15px; }
-  .engine .en-s { font-family: var(--mono); font-size: 11px; color: var(--steel-soft); text-transform: uppercase; letter-spacing: 0.06em; margin: 3px 0 11px; }
-  .engine ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-  .engine li { font-size: 14px; color: var(--ink-soft); padding-left: 16px; position: relative; line-height: 1.4; }
-  .engine li::before { content: "›"; position: absolute; left: 2px; color: var(--steel); }
-  .engine .en-f { margin-top: 11px; font-family: var(--mono); font-size: 11.5px; }
-  .engine.cloud .en-f { color: var(--accent-ink); }
-  .engine.edge .en-f { color: var(--gate); }
-
-  /* caveman */
-  .cv-bars { display: grid; gap: 8px; }
-  .cv-row { display: grid; grid-template-columns: 8ch 1fr; align-items: center; gap: 12px; }
-  .cv-row .cv-k { font-family: var(--mono); font-size: 11px; color: var(--steel-soft); }
-  .cv-bar { height: 22px; border-radius: 5px; }
-  .cv-bar.full { width: 100%; background: var(--steel-soft); }
-  .cv-bar.comp { width: 65%; background: var(--accent); }
-  .cv-save { font-family: var(--mono); font-size: 12.5px; color: var(--accent-ink); margin-top: 10px; }
-  .statusline { margin-top: 14px; display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12.5px; background: var(--ink); color: var(--ground); padding: 7px 13px; border-radius: 7px; }
-  .statusline .dot { color: var(--gate); }
-
-  /* CI pipe */
-  .pipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-  .check { border: 1px solid var(--line); border-radius: 8px; padding: 13px; border-left: 3px solid var(--gate); }
-  .check .cn { font-family: var(--mono); font-size: 13px; font-weight: 600; }
-  .check .cw { font-size: 13px; color: var(--ink-soft); margin-top: 4px; line-height: 1.4; }
-  .check .cs { font-family: var(--mono); font-size: 10.5px; color: var(--steel-soft); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 7px; }
-
-  @media (max-width: 560px) {
+  @media (max-width: 600px) {
     body { font-size: 17px; }
-    .lanes { grid-template-columns: 1fr; }
-    .comp > div { grid-template-columns: 1fr; gap: 4px; }
-    .engines { grid-template-columns: 1fr; }
-    .cv-row { grid-template-columns: 6ch 1fr; }
+    .spaces { grid-template-columns: 1fr; }
+    .sources { grid-template-columns: 1fr 1fr; }
+    .diff-item { grid-template-columns: 1fr; gap: 2px; }
+    .diff-num { display: none; }
   }
 </style>
 </head>
@@ -241,206 +267,238 @@
 
 <div class="wrap">
   <header>
-    <span class="badge">secure&nbsp;<b>by&nbsp;default</b>&nbsp;·&nbsp;human&nbsp;in&nbsp;the&nbsp;loop</span>
-    <p class="eyebrow">Claude Secure Template</p>
-    <h1>A guarded workshop where AI does the work and nothing ships unchecked.</h1>
-    <p class="lede">A production-ready starting point for building software with Claude.
-      Work comes in, gets <span class="hl">routed</span> to whoever should do it — a person, Claude,
-      or a cheaper local model — and every change passes the same security gates before it merges.</p>
+    <span class="badge">6 domains&nbsp;<b>tight lineage</b>&nbsp;·&nbsp;free&nbsp;data</span>
+    <p class="eyebrow">Threat Horizon</p>
+    <h1>Multi-domain intelligence with every output traceable to its source.</h1>
+    <p class="lede">Aggregates free open-source data across cyber, government, geopolitical, info ops, social, and career domains. Correlates events, scores confidence via <span class="hl">triangulation</span>, detects <span class="hl">contradictions</span> as signals, and generates strategic warnings using the Grabo I&amp;W methodology.</p>
   </header>
 
-  <div class="board" aria-label="How work flows through the template">
-    <p class="board-cap">The routing switchboard</p>
-    <div class="flow">
-      <div class="node in"><span class="k">Work arrives</span>An issue on the board — a bug, a feature, a chore.</div>
-      <div class="rail" aria-hidden="true">▼ routed by risk &amp; type ▼</div>
-      <div class="lanes">
-        <div class="lane human">
-          <div class="who">Human</div>
-          <span class="what">Judgment calls, approvals, anything sensitive.</span>
-        </div>
-        <div class="lane claude">
-          <div class="who">Claude</div>
-          <span class="what">Architecture, security, cross-cutting or unclear work.</span>
-        </div>
-        <div class="lane local">
-          <div class="who">Local model</div>
-          <span class="what">Formatting, docs, small low-risk edits — near-free.</span>
-        </div>
-      </div>
-      <div class="rail" aria-hidden="true">▼ one branch, one PR ▼</div>
-      <div class="gate">✓ security gates — secrets · SAST · container scan — must pass</div>
-      <div class="rail" aria-hidden="true">▼</div>
-      <div class="node out"><span class="k">Merged</span>Reviewed, scanned, and tracked back to the issue.</div>
-    </div>
+  <div class="siem-box">
+    <h3>Not a SIEM</h3>
+    <p>Threat Horizon watches what happens <em>outside</em> to inform decisions <em>inside</em>. It is an external intelligence aggregator, not an endpoint monitor. It enriches SIEMs via STIX 2.1 export. The SIEM is the internal eye. Threat Horizon is the external eye.</p>
   </div>
 
   <section>
-    <p class="eyebrow">For anyone</p>
-    <h2>Why it exists</h2>
-    <p class="section-note">Three ideas do most of the work. You don't need to read code to get them.</p>
-    <div class="cards">
-      <div class="card">
-        <h3>Safe by default</h3>
-        <p>The environment is locked down before the first line is written — egress is allowlisted, secrets never touch the repo, and the agent itself is fenced: it cannot read the credential store or quietly edit the files that define its own limits.</p>
+    <p class="eyebrow">Source lineage</p>
+    <h2>Every output traces back</h2>
+    <p class="section-note">No black boxes. Every confidence score, warning level, and countermeasure recommendation shows where it came from and why.</p>
+    <div class="lineage">
+      <span class="step">Source</span><span class="arrow">&#x2192;</span>
+      <span class="step">Event</span><span class="arrow">&#x2192;</span>
+      <span class="step">Enrichment</span><span class="arrow">&#x2192;</span>
+      <span class="step">Cluster</span><span class="arrow">&#x2192;</span>
+      <span class="step">Triangulation</span><span class="arrow">&#x2192;</span>
+      <span class="step">I&amp;W</span><span class="arrow">&#x2192;</span>
+      <span class="step">Countermeasure</span>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Three spaces — same engine</p>
+    <h2>One engine, three lenses</h2>
+    <p class="section-note">Same data, same pipeline, different views. Each space answers different questions for different contexts.</p>
+    <div class="spaces">
+      <div class="space personal">
+        <h3>Personal</h3>
+        <span class="metric">opportunity + risk</span>
+        <p>Career steering from job market signals. Homelab CVE monitoring. Risk-informed life decisions. The operator uses what they build.</p>
       </div>
-      <div class="card">
-        <h3>Cheap work goes local</h3>
-        <p>Low-risk tasks are handed to a free model running on your own machine. Claude is spent only where its judgment is worth the cost.</p>
+      <div class="space business">
+        <h3>Business</h3>
+        <span class="metric">GBP &#xA3; impact</span>
+        <p>Multi-domain risk assessment. I&amp;W for emerging threats. Countermeasure recommendations with cost/benefit. Financial exposure estimates.</p>
       </div>
-      <div class="card">
-        <h3>Humans stay in control</h3>
-        <p>Every task is a tracked card and every change is a reviewed pull request. Nothing merges until the automated checks agree.</p>
+      <div class="space defence">
+        <h3>Defence</h3>
+        <span class="metric">imposed cost on adversary</span>
+        <p>Attribution confidence. Strategic I&amp;W with counter-tactics across all six frameworks. Adversary cost estimation. Full indicator detail.</p>
       </div>
     </div>
   </section>
 
   <section>
-    <p class="eyebrow">For engineers</p>
-    <h2>The six moving parts</h2>
-    <p class="section-note">Each is a self-contained piece of the template. Together they turn a blank repo into a governed, AI-assisted delivery pipeline.</p>
-    <dl class="comp">
-      <div>
-        <dt>Devcontainer<span class="tag">.devcontainer/</span></dt>
-        <dd>A reproducible dev environment with a <b>deny-by-default firewall</b> — egress is allowlisted, tooling is pre-installed, Claude auth is a mounted volume.</dd>
-      </div>
-      <div>
-        <dt>AI routing<span class="tag">scripts/route-model.sh</span></dt>
-        <dd>Classifies each task and sends it <b>local vs Claude</b> by risk. Hard triggers — auth, networking, broad refactors — always escalate to Claude.</dd>
-      </div>
-      <div>
-        <dt>BMAD workflow<span class="tag">/bmad</span></dt>
-        <dd>Structured planning in six stages, Discovery through <b>Security &amp; Release</b>, so features are scoped before they're built.</dd>
-      </div>
-      <div>
-        <dt>Kanban board<span class="tag">/next-issue · /run-epic</span></dt>
-        <dd>A per-repo GitHub Project. Agents <b>claim cards collision-free</b>; a Route field makes the human/Claude/local decision visible on every card.</dd>
-      </div>
-      <div>
-        <dt>CI security gates<span class="tag">.github/workflows/</span></dt>
-        <dd><b>gitleaks</b> secret scanning, <b>semgrep</b> SAST (incl. MITRE ATLAS AI/ML rules), and <b>Trivy</b> container scanning — all enforced, not advisory.</dd>
-      </div>
-      <div>
-        <dt>Agent guardrails<span class="tag">.claude/settings.json · .claude/hooks/</span></dt>
-        <dd>The gates above protect the <i>code</i>. These protect the <b>agent writing it</b> — which reads issue text, packages and web pages an attacker can reach. <b>Deny rules</b> over credentials (they hold in every permission mode), a <b>Bash sandbox</b>, a guard so a session can't rewrite its own rules, and a rail that labels issue and PR text as <b>data, not instructions</b>.</dd>
-      </div>
-    </dl>
-  </section>
-
-  <section>
-    <p class="eyebrow">Under the hood</p>
-    <h2>How the pieces actually work</h2>
-    <p class="section-note">Four close-ups: the sealed environment, the two engines behind the routing, the token compressor, and the gates every change runs.</p>
-
-    <div class="dgram">
-      <div class="dgram-h"><h3>The devcontainer</h3><span class="path">.devcontainer/</span></div>
-      <div class="fw">
-        <span class="fw-lbl">deny-by-default firewall</span>
-        <div class="cbox">
-          <div class="ct">container · node:24 (digest-pinned)</div>
-          <div class="chiprow">
-            <span class="chip">Claude CLI</span>
-            <span class="chip">VS Code extension</span>
-            <span class="chip">gitleaks</span>
-            <span class="chip">semgrep</span>
-            <span class="chip">pre-commit</span>
-            <span class="chip">python3 · node</span>
-          </div>
-          <div class="mounts">
-            <span class="chip">mount · ~/.claude auth</span>
-            <span class="chip">mount · gh auth</span>
-          </div>
-        </div>
-        <div class="egress">
-          <div class="allow">
-            <span class="k">egress allowed →</span>
-            <span class="chip">GitHub</span><span class="chip">npm</span><span class="chip">PyPI</span>
-            <span class="chip">api.anthropic.com</span><span class="chip">VS Marketplace</span>
-          </div>
-          <div class="deny">everything else → <b>REJECT</b></div>
-        </div>
-        <div class="host-ext">host machine · Ollama reachable only on :11434 →  local model, never leaves your box</div>
-      </div>
-      <p class="d-note">Auth lives in mounted volumes, never in the repo — and deny rules stop the agent reading them from there. The firewall opens the network to a short allowlist and blocks the rest, set once at container start. Worth knowing what that buys: the allowlist includes all of GitHub, so it bounds <i>where</i> data can go rather than <i>whether</i> it leaves. The container protects the host; it is not a containment boundary for data.</p>
-    </div>
-
-    <div class="dgram">
-      <div class="dgram-h"><h3>Two engines behind the routing</h3><span class="path">scripts/route-model.sh</span></div>
-      <div class="engines">
-        <div class="engine cloud">
-          <div class="en-h">Claude</div>
-          <div class="en-s">cloud · paid · escalate here</div>
-          <ul>
-            <li>Architecture &amp; cross-cutting design</li>
-            <li>Security, auth, secrets</li>
-            <li>Firewall / networking changes</li>
-            <li>Broad refactors, unclear debugging</li>
-          </ul>
-          <div class="en-f">judgment worth the tokens</div>
-        </div>
-        <div class="engine edge">
-          <div class="en-h">Local model · Ollama</div>
-          <div class="en-s">on-host · free · default for low risk</div>
-          <ul>
-            <li>Formatting &amp; boilerplate</li>
-            <li>Docs updates</li>
-            <li>Tiny single-purpose refactors</li>
-            <li>Simple renames &amp; tests</li>
-          </ul>
-          <div class="en-f">private · fast · near-zero cost</div>
-        </div>
-      </div>
-      <p class="d-note">A task is classified by type and risk; any hard trigger — auth, networking, 8+ files — always escalates to Claude. The same decision shows up as the <b>Route</b> field on the board card.</p>
-    </div>
-
-    <div class="dgram">
-      <div class="dgram-h"><h3>Caveman — token compression</h3><span class="path">scripts/install-caveman.sh</span></div>
-      <div class="cv-bars">
-        <div class="cv-row"><span class="cv-k">raw</span><div class="cv-bar full"></div></div>
-        <div class="cv-row"><span class="cv-k">caveman</span><div class="cv-bar comp"></div></div>
-      </div>
-      <div class="cv-save">≈ one-third fewer output tokens — same technical content, less prose</div>
-      <div class="statusline"><span class="dot">●</span> caveman · session 12.4k tok · ~$0.08 saved</div>
-      <p class="d-note">Caveman trims Claude's wording down to the essentials, then a statusline reads the real per-session token counts from the transcript and prices them — so spend is visible while you work.</p>
-    </div>
-
-    <div class="dgram">
-      <div class="dgram-h"><h3>The security gates</h3><span class="path">.github/workflows/</span></div>
-      <div class="pipe">
-        <div class="check"><div class="cn">pre-commit</div><div class="cw">Formatting &amp; hygiene, before the code ever leaves your machine.</div><div class="cs">local</div></div>
-        <div class="check"><div class="cn">gitleaks</div><div class="cw">Blocks committed secrets, tokens, and keys.</div><div class="cs">secret-scan.yml</div></div>
-        <div class="check"><div class="cn">semgrep</div><div class="cw">SAST, including MITRE ATLAS rules for AI/ML risks.</div><div class="cs">semgrep.yml</div></div>
-        <div class="check"><div class="cn">Trivy</div><div class="cw">Scans the container image for known CVEs.</div><div class="cs">container-scan.yml</div></div>
-        <div class="check"><div class="cn">weekly audit</div><div class="cw">Scheduled repo-wide security sweep.</div><div class="cs">repository-audit.yml</div></div>
-      </div>
-      <p class="d-note">Every gate is required, not advisory — a red check keeps the pull request from merging.</p>
+    <p class="eyebrow">Architecture</p>
+    <h2>The intelligence pipeline</h2>
+    <p class="section-note">Eight sources feed through adapters into a pub/sub bus. Events are enriched, correlated into clusters, scored, and evaluated for warnings.</p>
+    <div class="arch-wrap">
+      <svg viewBox="0 0 880 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Intelligence pipeline architecture diagram">
+        <defs>
+          <marker id="ah" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="none" stroke="currentColor" stroke-width="1.2"/></marker>
+        </defs>
+        <style>
+          .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; rx: 6; }
+          .box-accent { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; rx: 6; }
+          .label { font-family: var(--sans); font-size: 11px; fill: var(--ink); font-weight: 600; text-anchor: middle; }
+          .sub { font-family: var(--mono); font-size: 9px; fill: var(--steel-soft); text-anchor: middle; }
+          .arrow-line { stroke: var(--steel-soft); stroke-width: 1.2; marker-end: url(#ah); fill: none; }
+        </style>
+        <!-- Sources -->
+        <rect class="box" x="10" y="70" width="72" height="60"/>
+        <text class="label" x="46" y="95">Sources</text>
+        <text class="sub" x="46" y="115">8 feeds</text>
+        <line class="arrow-line" x1="82" y1="100" x2="100" y2="100"/>
+        <!-- Adapters -->
+        <rect class="box" x="102" y="70" width="78" height="60"/>
+        <text class="label" x="141" y="95">Adapters</text>
+        <text class="sub" x="141" y="115">6 domains</text>
+        <line class="arrow-line" x1="180" y1="100" x2="198" y2="100"/>
+        <!-- Event Bus -->
+        <rect class="box" x="200" y="70" width="78" height="60"/>
+        <text class="label" x="239" y="95">Event Bus</text>
+        <text class="sub" x="239" y="115">Pub/Sub</text>
+        <line class="arrow-line" x1="278" y1="100" x2="296" y2="100"/>
+        <!-- Enrichment -->
+        <rect class="box" x="298" y="70" width="82" height="60"/>
+        <text class="label" x="339" y="95">Enrichment</text>
+        <text class="sub" x="339" y="115">NER + keywords</text>
+        <line class="arrow-line" x1="380" y1="100" x2="398" y2="100"/>
+        <!-- Correlation -->
+        <rect class="box" x="400" y="70" width="82" height="60"/>
+        <text class="label" x="441" y="95">Correlation</text>
+        <text class="sub" x="441" y="115">entity + time</text>
+        <line class="arrow-line" x1="482" y1="100" x2="500" y2="100"/>
+        <!-- Triangulation -->
+        <rect class="box-accent" x="502" y="70" width="90" height="60"/>
+        <text class="label" x="547" y="95">Triangulation</text>
+        <text class="sub" x="547" y="115">confidence 0-1</text>
+        <line class="arrow-line" x1="592" y1="100" x2="610" y2="100"/>
+        <!-- I&W -->
+        <rect class="box-accent" x="612" y="70" width="78" height="60"/>
+        <text class="label" x="651" y="95">I&amp;W</text>
+        <text class="sub" x="651" y="115">Grabo 123</text>
+        <line class="arrow-line" x1="690" y1="100" x2="708" y2="100"/>
+        <!-- API -->
+        <rect class="box" x="710" y="70" width="66" height="60"/>
+        <text class="label" x="743" y="95">API</text>
+        <text class="sub" x="743" y="115">FastAPI</text>
+        <line class="arrow-line" x1="776" y1="100" x2="794" y2="100"/>
+        <!-- Dashboard -->
+        <rect class="box" x="796" y="70" width="76" height="60"/>
+        <text class="label" x="834" y="95">Dashboard</text>
+        <text class="sub" x="834" y="115">Streamlit</text>
+        <!-- Store branch -->
+        <line class="arrow-line" x1="239" y1="130" x2="239" y2="160"/>
+        <rect class="box" x="200" y="160" width="78" height="34"/>
+        <text class="label" x="239" y="182">Store</text>
+        <!-- Legend -->
+        <text class="sub" x="547" y="30">accented = key differentiators</text>
+      </svg>
     </div>
   </section>
 
   <section>
-    <p class="eyebrow">The loop</p>
-    <h2>From idea to merge</h2>
-    <p class="section-note">One story, one branch, one pull request. The order is the point — each step gates the next.</p>
+    <p class="eyebrow">Data sources — all free, zero account</p>
+    <h2>Eight feeds across six domains</h2>
+    <p class="section-note">Every source passes three gates: free, no account required, no UK GDPR risk. Source grade weights into triangulation confidence.</p>
+    <div class="sources">
+      <div class="src"><div class="sn">NVD / CVE</div><div class="sd">Cyber</div><div class="sg a">Grade A</div></div>
+      <div class="src"><div class="sn">CISA KEV</div><div class="sd">Govt / Cyber</div><div class="sg a">Grade A</div></div>
+      <div class="src"><div class="sn">Gov CERT RSS</div><div class="sd">Government &#xD7;5</div><div class="sg a">Grade A</div></div>
+      <div class="src"><div class="sn">GDELT Events</div><div class="sd">Geopolitical</div><div class="sg b">Grade B</div></div>
+      <div class="src"><div class="sn">GDELT GKG</div><div class="sd">Info Ops</div><div class="sg b">Grade B</div></div>
+      <div class="src"><div class="sn">Arbeitnow</div><div class="sd">Career</div><div class="sg b">Grade B</div></div>
+      <div class="src"><div class="sn">HackerNews</div><div class="sd">Social</div><div class="sg c">Grade C</div></div>
+      <div class="src"><div class="sn">HN Hiring</div><div class="sd">Career</div><div class="sg c">Grade C</div></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Key differentiators</p>
+    <h2>What nobody else does</h2>
+    <p class="section-note">No existing open-source tool combines multi-domain aggregation, contradiction detection, I&amp;W, lineage, and personal relevance.</p>
+    <div class="diff-list">
+      <div class="diff-item">
+        <span class="diff-num">01</span>
+        <div>
+          <h3>Contradiction detection</h3>
+          <p>When sources disagree, that is a signal, not noise. CAMEO codes, Goldstein polarity, and KEV status are compared structurally. High contradiction plus high confidence is the most valuable intelligence.</p>
+        </div>
+      </div>
+      <div class="diff-item">
+        <span class="diff-num">02</span>
+        <div>
+          <h3>Triangulation with source grading</h3>
+          <p>Confidence scored from source independence, domain spread, temporal coherence, and contradiction. Grade A confirmation raises confidence more than Grade C. All-C clusters are capped by design.</p>
+        </div>
+      </div>
+      <div class="diff-item">
+        <span class="diff-num">03</span>
+        <div>
+          <h3>Grabo I&amp;W engine</h3>
+          <p>123 indicators across 6 intelligence domains. Approximately 35 observable in MVP, 63 latent that auto-activate when matching sources are added. Warning levels from ROUTINE through CRITICAL with cross-domain escalation.</p>
+        </div>
+      </div>
+      <div class="diff-item">
+        <span class="diff-num">04</span>
+        <div>
+          <h3>Narrative tracking</h3>
+          <p>Pin narratives to watch them evolve across domains. Track tone, CAMEO codes, contradiction score, volume, and I&amp;W firing count over time. Apply countermeasures and measure whether the narrative shifted.</p>
+        </div>
+      </div>
+      <div class="diff-item">
+        <span class="diff-num">05</span>
+        <div>
+          <h3>Full source lineage</h3>
+          <p>Every output traces back through the complete chain. No opaque scores, no unexplained warnings. If you cannot show where it came from, you cannot trust it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">The triangulation formula</p>
+    <h2>How confidence is scored</h2>
+    <div class="formula">
+      <span class="var">confidence</span> = (<br>
+      &nbsp;&nbsp;0.35 &#xD7; <span class="var">source_independence</span> +<br>
+      &nbsp;&nbsp;0.30 &#xD7; <span class="var">domain_spread</span> +<br>
+      &nbsp;&nbsp;0.25 &#xD7; <span class="var">temporal_coherence</span> +<br>
+      &nbsp;&nbsp;0.10 &#xD7; <span class="var">contradiction_bonus</span><br>
+      ) &#xD7; <span class="var">grade_weight</span><br><br>
+      <span class="comment">Grade weights: A = 1.0, B = 0.7, C = 0.4</span>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">How it runs</p>
+    <h2>From source to dashboard</h2>
+    <p class="section-note">Each correlation cycle runs the full pipeline inline. I&amp;W evaluates per-cluster, not per-event &mdash; warnings come from patterns, not individual reports.</p>
     <div class="life">
-      <div class="step"><h3>Issue</h3><p>Work is filed as a card on the board.</p></div>
-      <div class="step"><h3>Route</h3><p>Tagged Human, Claude, or Local by risk.</p></div>
-      <div class="step"><h3>Claim</h3><p>An agent picks it up — no collisions.</p></div>
-      <div class="step"><h3>Pull request</h3><p>Branch + PR that closes the issue.</p></div>
-      <div class="step"><h3>Gates</h3><p>Secrets, SAST, container scan must pass.</p></div>
-      <div class="step"><h3>Merge</h3><p>Reviewed, green, shipped.</p></div>
+      <div class="lstep"><h3>Ingest</h3><p>8 adapters poll live feeds independently. Each fails alone.</p></div>
+      <div class="lstep"><h3>Enrich</h3><p>Keyword extraction adds CVEs, orgs, countries, sectors to every event.</p></div>
+      <div class="lstep"><h3>Correlate</h3><p>Events sharing entities within 72h grouped into threat clusters.</p></div>
+      <div class="lstep"><h3>Score</h3><p>Triangulation confidence 0&ndash;1. Contradictions detected and weighted.</p></div>
+      <div class="lstep"><h3>Warn</h3><p>I&amp;W engine evaluates Grabo indicators. Domain warning levels set.</p></div>
+      <div class="lstep"><h3>Serve</h3><p>API + dashboard. Three spaces. Full lineage on every output.</p></div>
     </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Tech stack</p>
+    <h2>Built with</h2>
+    <div class="chiprow">
+      <span class="chip">Python 3.11+</span>
+      <span class="chip">FastAPI</span>
+      <span class="chip">Streamlit</span>
+      <span class="chip">Pydantic v2</span>
+      <span class="chip">GCP Pub/Sub</span>
+      <span class="chip">BigQuery</span>
+      <span class="chip">Cloud Run</span>
+      <span class="chip">Redis</span>
+      <span class="chip">Postgres + TimescaleDB</span>
+    </div>
+    <p style="margin-top:16px;font-size:15.5px;color:var(--ink-soft);">Cloud-agnostic ABCs: Pub/Sub or Redis for bus, BigQuery or Postgres for store, Vertex AI or local models for enrichment. Deploy to GCP, Oracle VPS, Hetzner, or homelab.</p>
   </section>
 
   <footer>
-    <p style="margin:0 0 4px;font-family:var(--sans);font-weight:640;color:var(--ink)">Where to go deeper</p>
-    <div class="docs">
-      <span>README.md</span>
-      <span>docs/TEMPLATE_GUIDE.md</span>
-      <span>docs/AI_ROUTING_POLICY.md</span>
-      <span>docs/BMAD_WORKFLOW.md</span>
-      <span>docs/KANBAN_WORKFLOW.md</span>
+    <p style="margin:0 0 4px;font-family:var(--sans);font-weight:640;color:var(--ink)">Threat Horizon</p>
+    <div class="links">
+      <a href="https://github.com/Moon-Knight13/threat-horizon">GitHub</a>
+      <span>docs/bmad/PRD/</span>
+      <span>docs/bmad/ARCHITECTURE/</span>
+      <span>docs/bmad/TESTING.md</span>
     </div>
-    <p class="fine">The repository README is the source of truth; this overview is a briefing companion. Apache-2.0.</p>
+    <p class="fine">Built by MoonKnight13. Apache-2.0 license. This is a portfolio project — maintained, live, demonstrating capability.</p>
   </footer>
 </div>
 </body>
