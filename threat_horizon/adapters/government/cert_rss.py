@@ -74,6 +74,29 @@ DEFAULT_CERT_FEEDS: tuple[CERTFeedConfig, ...] = (
     ),
 )
 
+DEFENCE_GOV_FEEDS: tuple[CERTFeedConfig, ...] = (
+    CERTFeedConfig(
+        cert_id="uk_mod",
+        name="UK Ministry of Defence",
+        country_code="GB",
+        url="https://www.gov.uk/government/organisations/ministry-of-defence.atom",
+    ),
+    CERTFeedConfig(
+        cert_id="uk_fcdo",
+        name="UK Foreign, Commonwealth & Development Office",
+        country_code="GB",
+        url="https://www.gov.uk/government/organisations/foreign-commonwealth-development-office.atom",
+    ),
+    CERTFeedConfig(
+        cert_id="nato_news",
+        name="NATO News",
+        country_code="INT",
+        url="https://www.nato.int/cps/en/natohq/news.rss",
+    ),
+)
+
+ALL_GOV_FEEDS: tuple[CERTFeedConfig, ...] = (*DEFAULT_CERT_FEEDS, *DEFENCE_GOV_FEEDS)
+
 
 def _strip_html(text: str) -> str:
     """Remove HTML tags, unescape entities, and collapse whitespace."""
