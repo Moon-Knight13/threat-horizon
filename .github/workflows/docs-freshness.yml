@@ -1,0 +1,36 @@
+name: docs-freshness
+
+on:
+  pull_request:
+    paths:
+      - "threat_horizon/**"
+      - "src/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "docker*"
+      - "deploy/**"
+      - "Dockerfile*"
+      - "compose*"
+      - "docs/**"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  check-docs-drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Check documentation drift
+        shell: bash
+        run: bash scripts/check-docs-drift.sh "origin/${{ github.base_ref }}...HEAD"
+
+      - name: Check README freshness
+        shell: bash
+        run: bash scripts/check-readme-freshness.sh
