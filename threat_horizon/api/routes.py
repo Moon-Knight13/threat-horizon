@@ -2,17 +2,29 @@
 
 from __future__ import annotations
 
+import json
+import logging
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
+from threat_horizon.adapters.base import BaseAdapter
+from threat_horizon.adapters.registry import run_all_adapters
+from threat_horizon.engine.bus import InMemoryEventBus
 from threat_horizon.engine.iw.snapshots import InMemoryIWSnapshotStore, IWSnapshotStore
+from threat_horizon.engine.runner import run_pipeline_cycle
 from threat_horizon.engine.store import EventStore, InMemoryEventStore
 from threat_horizon.models.cluster import ThreatCluster
 from threat_horizon.models.enums import Domain, WarningLevel
 from threat_horizon.models.event import UnifiedEvent
+from threat_horizon.relevance import PersonalProfile, load_profile
+
+logger = logging.getLogger(__name__)
+DEFAULT_FIXTURES_DIR = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 
 DEFAULT_IW_DOMAINS: tuple[str, ...] = (
     "political",
@@ -61,6 +73,69 @@ class WarningsResponse(BaseModel):
     firing_indicator_ids: list[str] = Field(default_factory=list)
     cluster_count: int = Field(default=0, ge=0)
     timestamp: datetime | None = None
+
+
+class RefreshResponse(BaseModel):
+    """Summary returned after executing a live OSINT ingest and pipeline cycle."""
+
+    events_ingested: int = Field(..., ge=0)
+    persisted_count: int = Field(..., ge=0)
+    cluster_count: int = Field(..., ge=0)
+    warning_count: int = Field(..., ge=0)
+    used_fallback: bool = False
+    failed_adapters: list[str] = Field(default_factory=list)
+
+
+def load_fixture_events_fallback(fixtures_dir: Path | None = None) -> list[UnifiedEvent]:
+    """Load fixture UnifiedEvents when live adapter ingestion yields zero events."""
+    target_dir = fixtures_dir if fixtures_dir is not None else DEFAULT_FIXTURES_DIR
+    if not target_dir.is_dir():
+        return []
+    events: list[UnifiedEvent] = []
+    for path in sorted(target_dir.glob("events_*.json")):
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(raw, list):
+                events.extend(UnifiedEvent.model_validate(item) for item in raw)
+        except Exception as exc:
+            logger.warning("Failed to load fallback fixture %s: %s", path, exc)
+    return events
+
+
+async def refresh_pipeline_state(
+    state: ApiState,
+    *,
+    adapters: Sequence[BaseAdapter] | None = None,
+    profile: PersonalProfile | None = None,
+    allow_fixture_fallback: bool = True,
+) -> RefreshResponse:
+    """Run all OSINT adapters, execute pipeline cycle, and update ApiState."""
+    bus = InMemoryEventBus()
+    batch = await run_all_adapters(bus, adapters=adapters)
+
+    events = list(batch.events)
+    used_fallback = False
+    if not events and allow_fixture_fallback:
+        events = load_fixture_events_fallback()
+        used_fallback = bool(events)
+
+    resolved_profile = profile if profile is not None else load_profile()
+    cycle_result = await run_pipeline_cycle(
+        events,
+        profile=resolved_profile,
+        event_store=state.event_store,
+        snapshot_store=state.snapshot_store,
+    )
+    state.clusters = cycle_result.clusters
+
+    return RefreshResponse(
+        events_ingested=len(cycle_result.enriched_events),
+        persisted_count=cycle_result.persisted_count,
+        cluster_count=len(cycle_result.clusters),
+        warning_count=len(cycle_result.iw_result.firing_indicator_ids),
+        used_fallback=used_fallback,
+        failed_adapters=batch.failed_adapters,
+    )
 
 
 def _get_state(request: Request) -> ApiState:
@@ -151,3 +226,10 @@ async def get_warnings(request: Request) -> WarningsResponse:
         cluster_count=len(state.clusters),
         timestamp=None,
     )
+
+
+@router.post("/refresh", response_model=RefreshResponse)
+async def refresh_intelligence(request: Request) -> RefreshResponse:
+    """Trigger live OSINT ingestion and full intelligence pipeline refresh."""
+    state = _get_state(request)
+    return await refresh_pipeline_state(state)
