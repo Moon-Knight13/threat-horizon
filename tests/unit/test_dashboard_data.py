@@ -65,11 +65,51 @@ class TestFixtureDashboardData:
             "narratives",
             "countermeasures",
             "timeline",
+            "triangulation_proofs",
+            "noise_reduction",
+            "iw_evidence",
         ):
             assert key in data
 
         assert data["is_live"] is False
         assert len(data["events"]) >= 1
+
+    def test_triangulation_proofs_noise_reduction_and_iw_evidence(self) -> None:
+        data = load_fixture_dashboard_data()
+
+        noise = data["noise_reduction"]
+        assert noise["raw_events"] == len(data["events"])
+        assert noise["total_clusters"] == len(data["clusters"])
+        assert 1 <= noise["corroborated_clusters"] <= noise["total_clusters"]
+
+        proofs = data["triangulation_proofs"]
+        assert len(proofs) >= 1
+        top_proof = proofs[0]
+        assert top_proof["is_corroborated"] is True
+        assert 0 <= top_proof["confidence_pct"] <= 100
+        assert set(top_proof["breakdown"].keys()) == {
+            "independence",
+            "domain_spread",
+            "temporal",
+            "contradiction",
+        }
+        assert len(top_proof["domain_grade_pills"]) >= 1
+        assert {"domain", "source", "grade", "count", "urls"}.issubset(
+            top_proof["domain_grade_pills"][0].keys()
+        )
+        assert isinstance(top_proof["shared_entities"], list)
+
+        iw_evidence = data["iw_evidence"]
+        assert len(iw_evidence) >= 1
+        assert {
+            "id",
+            "domain",
+            "description",
+            "weight",
+            "status",
+            "evidence_cluster_ids",
+            "evidence_urls",
+        }.issubset(iw_evidence[0].keys())
         assert len(data["clusters"]) >= 1
         assert all(
             0.0 <= c.triangulation.confidence <= 1.0 for c in data["clusters"]
@@ -235,3 +275,40 @@ class TestApiDashboardData:
 
         assert data["is_live"] is False
         assert len(data["events"]) >= 1
+
+    def test_triangulation_proofs_noise_reduction_and_iw_evidence(self) -> None:
+        data = load_fixture_dashboard_data()
+
+        noise = data["noise_reduction"]
+        assert noise["raw_events"] == len(data["events"])
+        assert noise["total_clusters"] == len(data["clusters"])
+        assert 1 <= noise["corroborated_clusters"] <= noise["total_clusters"]
+
+        proofs = data["triangulation_proofs"]
+        assert len(proofs) >= 1
+        top_proof = proofs[0]
+        assert top_proof["is_corroborated"] is True
+        assert 0 <= top_proof["confidence_pct"] <= 100
+        assert set(top_proof["breakdown"].keys()) == {
+            "independence",
+            "domain_spread",
+            "temporal",
+            "contradiction",
+        }
+        assert len(top_proof["domain_grade_pills"]) >= 1
+        assert {"domain", "source", "grade", "count", "urls"}.issubset(
+            top_proof["domain_grade_pills"][0].keys()
+        )
+        assert isinstance(top_proof["shared_entities"], list)
+
+        iw_evidence = data["iw_evidence"]
+        assert len(iw_evidence) >= 1
+        assert {
+            "id",
+            "domain",
+            "description",
+            "weight",
+            "status",
+            "evidence_cluster_ids",
+            "evidence_urls",
+        }.issubset(iw_evidence[0].keys())
