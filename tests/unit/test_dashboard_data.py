@@ -74,6 +74,93 @@ class TestFixtureDashboardData:
         assert data["is_live"] is False
         assert len(data["events"]) >= 1
 
+    def test_api_fetch_uses_high_limits_and_prioritizes_multi_domain_proofs(self) -> None:
+        ev_cyber = _make_event("c-1", offset_hours=0)
+        ev_info = _make_event("i-1", offset_hours=1).model_copy(
+            update={"source": "gdelt_gkg", "domain": Domain.INFO_OPS, "source_grade": SourceGrade.B}
+        )
+        ev_single = _make_event("s-1", offset_hours=2).model_copy(
+            update={"source": "hackernews", "domain": Domain.SOCIAL, "source_grade": SourceGrade.C}
+        )
+
+        multi_cluster = ThreatCluster(
+            id="cl-multi",
+            events=[ev_cyber.id, ev_info.id],
+            entities=[Entity(type="cve", value="CVE-2024-1709", confidence=1.0)],
+            domains=[Domain.CYBER, Domain.INFO_OPS],
+            triangulation=TriangulationScore(
+                source_independence=0.67,
+                domain_spread=0.67,
+                temporal_coherence=0.98,
+                contradiction_bonus=0.0,
+                grade_weight=0.85,
+                confidence=0.55,
+                importance="elevated",
+            ),
+            created_at=ev_cyber.timestamp,
+            updated_at=ev_info.timestamp,
+        )
+        single_cluster = ThreatCluster(
+            id="cl-single",
+            events=[ev_single.id],
+            entities=[Entity(type="org", value="Example", confidence=0.9)],
+            domains=[Domain.SOCIAL],
+            triangulation=TriangulationScore(
+                source_independence=0.33,
+                domain_spread=0.33,
+                temporal_coherence=1.0,
+                contradiction_bonus=0.0,
+                grade_weight=0.4,
+                confidence=0.95,
+                importance="critical",
+            ),
+            created_at=ev_single.timestamp,
+            updated_at=ev_single.timestamp,
+        )
+
+        requested_urls: list[str] = []
+
+        def _fake_get(url: str) -> MagicMock:
+            requested_urls.append(url)
+            resp = MagicMock()
+            resp.raise_for_status.return_value = None
+            if "/events" in url:
+                resp.json.return_value = {
+                    "items": [
+                        ev_cyber.model_dump(mode="json"),
+                        ev_info.model_dump(mode="json"),
+                        ev_single.model_dump(mode="json"),
+                    ],
+                    "total": 3,
+                }
+            elif "/clusters" in url:
+                resp.json.return_value = {
+                    "items": [
+                        single_cluster.model_dump(mode="json"),
+                        multi_cluster.model_dump(mode="json"),
+                    ],
+                    "total": 2,
+                }
+            elif "/warnings" in url:
+                resp.json.return_value = {
+                    "domain_warning_levels": {"cyber": "ELEVATED"},
+                    "cross_domain_escalation": False,
+                }
+            return resp
+
+        mock_client = MagicMock()
+        mock_client.__enter__.return_value = mock_client
+        mock_client.__exit__.return_value = False
+        mock_client.get.side_effect = _fake_get
+
+        with patch("threat_horizon.dashboard.data.httpx.Client", return_value=mock_client):
+            data = load_dashboard_data(api_url="http://localhost:8080")
+
+        assert any("/events?limit=500" in u for u in requested_urls)
+        assert any("/clusters?limit=250" in u for u in requested_urls)
+        assert {s["domain"] for s in data["source_summary"]} == {"cyber", "info_ops", "social"}
+        assert data["triangulation_proofs"][0]["cluster_id"] == "cl-multi"
+
     def test_triangulation_proofs_noise_reduction_and_iw_evidence(self) -> None:
         data = load_fixture_dashboard_data()
 
@@ -174,17 +261,17 @@ class TestApiDashboardData:
         def _fake_get(url: str) -> MagicMock:
             resp = MagicMock()
             resp.raise_for_status.return_value = None
-            if url.endswith("/events"):
+            if "/events" in url:
                 resp.json.return_value = {
                     "items": [ev1.model_dump(mode="json"), ev2.model_dump(mode="json")],
                     "total": 2,
                 }
-            elif url.endswith("/clusters"):
+            elif "/clusters" in url:
                 resp.json.return_value = {
                     "items": [cluster.model_dump(mode="json")],
                     "total": 1,
                 }
-            elif url.endswith("/warnings"):
+            elif "/warnings" in url:
                 resp.json.return_value = warnings_payload
             return resp
 
@@ -215,7 +302,7 @@ class TestApiDashboardData:
         def _fake_get(url: str) -> MagicMock:
             resp = MagicMock()
             resp.raise_for_status.return_value = None
-            if url.endswith("/events"):
+            if "/events" in url:
                 call_count["events"] += 1
                 items = (
                     []
@@ -223,9 +310,9 @@ class TestApiDashboardData:
                     else [ev1.model_dump(mode="json")]
                 )
                 resp.json.return_value = {"items": items, "total": len(items)}
-            elif url.endswith("/clusters"):
+            elif "/clusters" in url:
                 resp.json.return_value = {"items": [], "total": 0}
-            elif url.endswith("/warnings"):
+            elif "/warnings" in url:
                 resp.json.return_value = {
                     "domain_warning_levels": {"cyber": "ROUTINE"},
                     "cross_domain_escalation": False,
@@ -275,6 +362,93 @@ class TestApiDashboardData:
 
         assert data["is_live"] is False
         assert len(data["events"]) >= 1
+
+    def test_api_fetch_uses_high_limits_and_prioritizes_multi_domain_proofs(self) -> None:
+        ev_cyber = _make_event("c-1", offset_hours=0)
+        ev_info = _make_event("i-1", offset_hours=1).model_copy(
+            update={"source": "gdelt_gkg", "domain": Domain.INFO_OPS, "source_grade": SourceGrade.B}
+        )
+        ev_single = _make_event("s-1", offset_hours=2).model_copy(
+            update={"source": "hackernews", "domain": Domain.SOCIAL, "source_grade": SourceGrade.C}
+        )
+
+        multi_cluster = ThreatCluster(
+            id="cl-multi",
+            events=[ev_cyber.id, ev_info.id],
+            entities=[Entity(type="cve", value="CVE-2024-1709", confidence=1.0)],
+            domains=[Domain.CYBER, Domain.INFO_OPS],
+            triangulation=TriangulationScore(
+                source_independence=0.67,
+                domain_spread=0.67,
+                temporal_coherence=0.98,
+                contradiction_bonus=0.0,
+                grade_weight=0.85,
+                confidence=0.55,
+                importance="elevated",
+            ),
+            created_at=ev_cyber.timestamp,
+            updated_at=ev_info.timestamp,
+        )
+        single_cluster = ThreatCluster(
+            id="cl-single",
+            events=[ev_single.id],
+            entities=[Entity(type="org", value="Example", confidence=0.9)],
+            domains=[Domain.SOCIAL],
+            triangulation=TriangulationScore(
+                source_independence=0.33,
+                domain_spread=0.33,
+                temporal_coherence=1.0,
+                contradiction_bonus=0.0,
+                grade_weight=0.4,
+                confidence=0.95,
+                importance="critical",
+            ),
+            created_at=ev_single.timestamp,
+            updated_at=ev_single.timestamp,
+        )
+
+        requested_urls: list[str] = []
+
+        def _fake_get(url: str) -> MagicMock:
+            requested_urls.append(url)
+            resp = MagicMock()
+            resp.raise_for_status.return_value = None
+            if "/events" in url:
+                resp.json.return_value = {
+                    "items": [
+                        ev_cyber.model_dump(mode="json"),
+                        ev_info.model_dump(mode="json"),
+                        ev_single.model_dump(mode="json"),
+                    ],
+                    "total": 3,
+                }
+            elif "/clusters" in url:
+                resp.json.return_value = {
+                    "items": [
+                        single_cluster.model_dump(mode="json"),
+                        multi_cluster.model_dump(mode="json"),
+                    ],
+                    "total": 2,
+                }
+            elif "/warnings" in url:
+                resp.json.return_value = {
+                    "domain_warning_levels": {"cyber": "ELEVATED"},
+                    "cross_domain_escalation": False,
+                }
+            return resp
+
+        mock_client = MagicMock()
+        mock_client.__enter__.return_value = mock_client
+        mock_client.__exit__.return_value = False
+        mock_client.get.side_effect = _fake_get
+
+        with patch("threat_horizon.dashboard.data.httpx.Client", return_value=mock_client):
+            data = load_dashboard_data(api_url="http://localhost:8080")
+
+        assert any("/events?limit=500" in u for u in requested_urls)
+        assert any("/clusters?limit=250" in u for u in requested_urls)
+        assert {s["domain"] for s in data["source_summary"]} == {"cyber", "info_ops", "social"}
+        assert data["triangulation_proofs"][0]["cluster_id"] == "cl-multi"
 
     def test_triangulation_proofs_noise_reduction_and_iw_evidence(self) -> None:
         data = load_fixture_dashboard_data()
