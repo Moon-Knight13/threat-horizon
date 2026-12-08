@@ -1,0 +1,55 @@
+name: Release to Google Cloud Run
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-cloud-run:
+    name: Build & Deploy MVP to Cloud Run
+    runs-on: ubuntu-latest
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID || 'naddaichack26lon-644' }}
+      GCP_REGION: europe-west2
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud via Workload Identity Federation
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Submit Cloud Build release
+        run: |
+          TAG_VALUE="${GITHUB_REF_NAME:-latest}"
+          gcloud builds submit \
+            --config=deploy/gcp/cloudbuild.yaml \
+            --substitutions="_TAG=${TAG_VALUE},_REGION=${GCP_REGION}" \
+            --project="${GCP_PROJECT_ID}"
+
+      - name: Verify live Cloud Run health endpoints
+        run: |
+          API_URL=$(gcloud run services describe threat-horizon-api \
+            --region="${GCP_REGION}" \
+            --project="${GCP_PROJECT_ID}" \
+            --format='value(status.url)')
+          DASH_URL=$(gcloud run services describe threat-horizon-dashboard \
+            --region="${GCP_REGION}" \
+            --project="${GCP_PROJECT_ID}" \
+            --format='value(status.url)')
+
+          curl -sSf "${API_URL}/health"
+          curl -sSf "${DASH_URL}" >/dev/null
+          echo "Verified API: ${API_URL} and Dashboard: ${DASH_URL}"
