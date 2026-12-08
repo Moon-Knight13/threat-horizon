@@ -1,0 +1,220 @@
+"""Unit tests for non-technical defence commander UX (Issue #93)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from threat_horizon.dashboard.components.brief_views import (
+    build_so_what_summary,
+    render_commander_brief,
+    render_operational_actions,
+    render_triangulation_proof_cards,
+)
+from threat_horizon.dashboard.spaces import defence_space
+from threat_horizon.dashboard.theme import SpaceName
+
+
+class FakeContext:
+    """No-op context manager for tabs, columns, and expanders."""
+
+    def __enter__(self) -> FakeContext:
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        return None
+
+
+@dataclass
+class FakeCommanderStreamlit:
+    """Streamlit stub capturing commander UX output."""
+
+    titles: list[str] = field(default_factory=list)
+    subheaders: list[str] = field(default_factory=list)
+    markdowns: list[str] = field(default_factory=list)
+    infos: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    successes: list[str] = field(default_factory=list)
+    captions: list[str] = field(default_factory=list)
+    metrics: list[tuple[str, Any]] = field(default_factory=list)
+    expanders: list[str] = field(default_factory=list)
+    buttons: list[str] = field(default_factory=list)
+    dataframes: list[Any] = field(default_factory=list)
+    charts: list[Any] = field(default_factory=list)
+    bar_charts: list[Any] = field(default_factory=list)
+
+    def title(self, body: str) -> None:
+        self.titles.append(body)
+
+    def subheader(self, body: str) -> None:
+        self.subheaders.append(body)
+
+    def markdown(self, body: str, **kwargs: Any) -> None:
+        self.markdowns.append(body)
+
+    def info(self, body: str) -> None:
+        self.infos.append(body)
+
+    def warning(self, body: str) -> None:
+        self.warnings.append(body)
+
+    def success(self, body: str) -> None:
+        self.successes.append(body)
+
+    def caption(self, body: str) -> None:
+        self.captions.append(body)
+
+    def metric(self, label: str, value: Any, **kwargs: Any) -> None:
+        self.metrics.append((label, value))
+
+    def columns(self, spec: int | list[int]) -> list[FakeContext]:
+        count = spec if isinstance(spec, int) else len(spec)
+        return [FakeContext() for _ in range(count)]
+
+    def tabs(self, names: list[str]) -> list[FakeContext]:
+        return [FakeContext() for _ in names]
+
+    def expander(self, label: str, **kwargs: Any) -> FakeContext:
+        self.expanders.append(label)
+        return FakeContext()
+
+    def button(self, label: str, **kwargs: Any) -> bool:
+        self.buttons.append(label)
+        return False
+
+    def dataframe(self, data: Any, **kwargs: Any) -> None:
+        self.dataframes.append(data)
+
+    def pydeck_chart(self, deck: Any, **kwargs: Any) -> None:
+        self.charts.append(deck)
+
+    def bar_chart(self, data: Any, **kwargs: Any) -> None:
+        self.bar_charts.append(data)
+
+
+def _sample_data() -> dict[str, Any]:
+    return {
+        "noise_reduction": {
+            "raw_events": 120,
+            "total_clusters": 18,
+            "corroborated_clusters": 3,
+        },
+        "warnings": {
+            "cross_domain_escalation": True,
+            "overall_level": "HIGH",
+            "domains": {
+                "cyber": {"level": "HIGH", "firing_count": 2},
+                "geopolitical": {"level": "ELEVATED", "firing_count": 1},
+                "government": {"level": "ELEVATED", "firing_count": 1},
+            },
+        },
+        "triangulation_proofs": [
+            {
+                "cluster_id": "c-logistics",
+                "title": "Energy & Logistics Disruption Risk",
+                "confidence_pct": 85,
+                "breakdown": {
+                    "independence": 0.9,
+                    "domain_spread": 0.7,
+                    "temporal": 0.85,
+                    "contradiction": 0.2,
+                },
+                "domain_grade_pills": [
+                    {
+                        "domain": "cyber",
+                        "source": "nvd",
+                        "grade": "A",
+                        "count": 2,
+                        "urls": ["https://nvd.nist.gov/"],
+                    },
+                    {
+                        "domain": "geopolitical",
+                        "source": "gdelt_events",
+                        "grade": "B",
+                        "count": 2,
+                        "urls": ["https://www.gdeltproject.org/"],
+                    },
+                ],
+                "shared_entities": ["energy", "UA"],
+                "contradiction_flag": False,
+                "analyst_review": False,
+                "is_corroborated": True,
+            }
+        ],
+        "countermeasures": [
+            {
+                "id": "D3-SPA",
+                "framework": "D3FEND",
+                "title": "Software Patching & Application Hardening",
+                "description": (
+                    "Patch public-facing services and restrict exposed admin interfaces."
+                ),
+                "source_technique_id": "T1190",
+                "source_framework": "ATT&CK",
+                "tactic": "Harden",
+                "priority": "high",
+                "action_steps": [
+                    "Apply vendor security patches to internet-facing systems.",
+                    "Restrict remote administration behind VPN or zero-trust access.",
+                ],
+            }
+        ],
+    }
+
+
+class TestCommanderUX:
+    def test_build_so_what_summary_produces_plain_english_operational_guidance(self) -> None:
+        proof = _sample_data()["triangulation_proofs"][0]
+        so_what = build_so_what_summary(proof)
+        assert "HIGH" in so_what
+        assert "energy" in so_what
+        assert "T1190" not in so_what
+        assert "CVE-" not in so_what
+
+    def test_render_commander_brief_leads_with_mission_impact_and_posture(self) -> None:
+        st = FakeCommanderStreamlit()
+        result = render_commander_brief(_sample_data(), st_module=st)
+        assert result["posture"] == "HIGH"
+        assert result["corroborated_count"] == 1
+        assert any("Commander Brief" in sub for sub in st.subheaders)
+        assert len(st.warnings) >= 1
+        assert any("So What?" in md for md in st.markdowns)
+
+    def test_render_operational_actions_uses_plain_language_without_jargon_headers(self) -> None:
+        st = FakeCommanderStreamlit()
+        cards = _sample_data()["countermeasures"]
+        rendered = render_operational_actions(cards, st_module=st)
+        assert len(rendered) == 1
+        # Expanders lead with operational title & priority, not raw D3-SPA / T1190 codes
+        assert st.expanders[0].startswith("[HIGH]")
+        assert "D3-SPA" not in st.expanders[0]
+        assert "T1190" not in st.expanders[0]
+
+    def test_triangulation_proof_cards_include_so_what_guidance(self) -> None:
+        st = FakeCommanderStreamlit()
+        render_triangulation_proof_cards(
+            _sample_data()["triangulation_proofs"],
+            st_module=st,
+        )
+        assert any("So What?" in md for md in st.markdowns)
+
+    def test_defence_space_renders_commander_brief_and_operational_actions(self) -> None:
+        st = FakeCommanderStreamlit()
+        theme = defence_space(st_module=st, data=_sample_data())
+        assert theme.space == SpaceName.DEFENCE
+        assert any("Commander Brief" in sub for sub in st.subheaders)
+        assert any("Operational Actions" in sub for sub in st.subheaders)
+
+    def test_provenance_badges_distinguish_live_osint_and_simulated_feed(self) -> None:
+        st = FakeCommanderStreamlit()
+        data = _sample_data()
+        data["source_summary"] = [
+            {"source": "nvd", "origin": "live"},
+            {"source": "sim_feed", "origin": "simulated"},
+        ]
+        data["triangulation_proofs"][0]["origin"] = "live"
+        render_commander_brief(data, st_module=st)
+        render_triangulation_proof_cards(data["triangulation_proofs"], st_module=st)
+        assert any("LIVE OSINT" in cap for cap in st.captions)
+        assert any("SIMULATED OPERATIONAL FEED" in cap for cap in st.captions)
+        assert any("LIVE OSINT" in md for md in st.markdowns)
