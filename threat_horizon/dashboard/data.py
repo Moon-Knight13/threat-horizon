@@ -233,17 +233,25 @@ def _build_triangulation_proofs(
                 "contradiction_flag": cluster.triangulation.contradiction_bonus > 0.0,
                 "analyst_review": cluster.triangulation.analyst_review,
                 "is_corroborated": is_corroborated,
+                "_domain_count": len(unique_domains),
+                "_source_count": len(unique_sources),
             }
         )
 
     proofs.sort(
         key=lambda p: (
             bool(p["is_corroborated"]),
+            int(str(p["_domain_count"])) > 1,
+            int(str(p["_source_count"])) > 1,
+            int(str(p["_domain_count"])),
+            int(str(p["_source_count"])),
             int(str(p["confidence_pct"])),
-            len(p["domain_grade_pills"]),
         ),
         reverse=True,
     )
+    for proof in proofs:
+        proof.pop("_domain_count", None)
+        proof.pop("_source_count", None)
     return proofs[:limit]
 
 
@@ -394,14 +402,14 @@ def _fetch_api_dashboard_data(api_url: str) -> dict[str, Any]:
     """Fetch events, clusters, and warnings from the FastAPI backend."""
     base = api_url.rstrip("/")
     with httpx.Client(timeout=3.0) as client:
-        events_resp = client.get(f"{base}/events")
+        events_resp = client.get(f"{base}/events?limit=500")
         events_resp.raise_for_status()
         raw_events = _parse_items(events_resp.json())
 
         if not raw_events:
             refresh_resp = client.post(f"{base}/refresh", timeout=15.0)
             refresh_resp.raise_for_status()
-            events_resp = client.get(f"{base}/events")
+            events_resp = client.get(f"{base}/events?limit=500")
             events_resp.raise_for_status()
             raw_events = _parse_items(events_resp.json())
 
@@ -409,7 +417,7 @@ def _fetch_api_dashboard_data(api_url: str) -> dict[str, Any]:
             logger.warning("API returned 0 events after refresh; falling back to fixture data")
             return load_fixture_dashboard_data()
 
-        clusters_resp = client.get(f"{base}/clusters")
+        clusters_resp = client.get(f"{base}/clusters?limit=250")
         clusters_resp.raise_for_status()
         warnings_resp = client.get(f"{base}/warnings")
         warnings_resp.raise_for_status()
