@@ -1,0 +1,147 @@
+"""Three-space layout renderers for Personal, Business, and Defence views (Story 7.1)."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+from threat_horizon.dashboard.theme import SpaceName, SpaceTheme, get_theme
+
+
+def _resolve_st(st_module: Any) -> Any:
+    """Return injected Streamlit-compatible module or lazily import streamlit."""
+    if st_module is not None:
+        return st_module
+    import streamlit as st
+
+    return st
+
+
+def _render_space_header(st: Any, theme: SpaceTheme) -> None:
+    """Render shared space header and metric strip."""
+    st.title(f"Threat Horizon — {theme.label} Space")
+    st.markdown(
+        f'<div class="th-space-banner">'
+        f"<strong>Value Metric:</strong> {theme.value_metric} | "
+        f"<strong>Cluster Ranking:</strong> {theme.cluster_ranking} | "
+        f"<strong>Accent:</strong> {theme.accent_name} ({theme.accent_hex})"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def personal_space(st_module: Any = None, data: dict[str, Any] | None = None) -> SpaceTheme:
+    """Render the Personal space layout (FR-33, cyan accent)."""
+    st = _resolve_st(st_module)
+    theme = get_theme(SpaceName.PERSONAL)
+    _render_space_header(st, theme)
+
+    payload = data or {}
+    tab_overview, tab_clusters, tab_iw, tab_detail, tab_actions = st.tabs(list(theme.pages))
+
+    with tab_overview:
+        st.subheader("Morning Brief & Today's Actions")
+        col1, col2 = st.columns(2)
+        with col1:
+            st.metric("Relevant Clusters", payload.get("relevant_clusters", 0))
+        with col2:
+            st.metric("Homelab CVEs", payload.get("homelab_cves", 0))
+
+    with tab_clusters:
+        st.subheader("Clusters Ranked by Personal Relevance")
+        st.caption("Ordered by overlap with ~/.threat-horizon/profile.yaml.")
+
+    with tab_iw:
+        st.subheader("Domain Warning Levels")
+        st.caption("6 Grabo intelligence domains + cross-domain escalation status.")
+
+    with tab_detail:
+        st.subheader("Career Signals & Homelab CVEs")
+        st.info("Skill demand trends and homelab stack vulnerability matches appear here.")
+
+    with tab_actions:
+        st.subheader("CV Steering & Patch Priorities")
+        st.caption("Concrete next steps tailored to your personal profile.")
+
+    return theme
+
+
+def business_space(st_module: Any = None, data: dict[str, Any] | None = None) -> SpaceTheme:
+    """Render the Business space layout (FR-34 skeletal, purple accent)."""
+    st = _resolve_st(st_module)
+    theme = get_theme(SpaceName.BUSINESS)
+    _render_space_header(st, theme)
+
+    payload = data or {}
+    tab_overview, tab_clusters, tab_iw, tab_detail, tab_actions = st.tabs(list(theme.pages))
+
+    with tab_overview:
+        st.subheader("Financial Exposure Summary (£)")
+        st.metric("Estimated Exposure (GBP)", payload.get("exposure_gbp", "£0"))
+
+    with tab_clusters:
+        st.subheader("Clusters Ranked by £ Impact")
+        st.caption("Estimated from event type × sector × severity.")
+
+    with tab_iw:
+        st.subheader("£ Exposure per Domain")
+        st.caption("Domain warning levels mapped to financial risk exposure.")
+
+    with tab_detail:
+        st.subheader("Cost / Benefit Countermeasures")
+        st.info("Remediation cost vs. risk reduction breakdown.")
+
+    with tab_actions:
+        st.subheader("Remediation ROI Cards")
+        st.caption("Prioritised by exposure / remediation ROI.")
+
+    return theme
+
+
+def defence_space(st_module: Any = None, data: dict[str, Any] | None = None) -> SpaceTheme:
+    """Render the Defence space layout (FR-34 skeletal, red accent)."""
+    st = _resolve_st(st_module)
+    theme = get_theme(SpaceName.DEFENCE)
+    _render_space_header(st, theme)
+
+    payload = data or {}
+    tab_overview, tab_clusters, tab_iw, tab_detail, tab_actions = st.tabs(list(theme.pages))
+
+    with tab_overview:
+        st.subheader("Operational Picture & Map View")
+        st.metric("Imposed Cost Index", payload.get("imposed_cost", "0"))
+
+    with tab_clusters:
+        st.subheader("Clusters Ranked by Strategic Risk")
+        st.caption("Ranked by strategic risk and attribution confidence.")
+
+    with tab_iw:
+        st.subheader("Grabo I&W Firing Indicators")
+        st.caption("Active indicator IDs and cross-domain escalation posture.")
+
+    with tab_detail:
+        st.subheader("Attribution & Imposed Cost")
+        st.info("Campaign complexity heuristics and adversary re-tooling cost.")
+
+    with tab_actions:
+        st.subheader("Counter-Tactics (ATT&CK / DISARM / D3FEND)")
+        st.caption("Defensive counter-tactics across supported frameworks.")
+
+    return theme
+
+
+_SPACE_RENDERERS: dict[SpaceName, Callable[..., SpaceTheme]] = {
+    SpaceName.PERSONAL: personal_space,
+    SpaceName.BUSINESS: business_space,
+    SpaceName.DEFENCE: defence_space,
+}
+
+
+def render_space(
+    space: SpaceName,
+    st_module: Any = None,
+    data: dict[str, Any] | None = None,
+) -> SpaceTheme:
+    """Dispatch rendering to the requested space layout."""
+    renderer = _SPACE_RENDERERS[space]
+    return renderer(st_module=st_module, data=data)
