@@ -1,0 +1,1244 @@
+{
+  "version": "1.0.0",
+  "description": "Grabo Indicators & Warnings (I&W) 123-indicator catalog across 6 intelligence domains",
+  "domains": [
+    "political",
+    "economic",
+    "cyber",
+    "information",
+    "civil_defense",
+    "critical_infrastructure"
+  ],
+  "indicators": [
+    {
+      "id": "P-01",
+      "domain": "political",
+      "description": "Recall or sudden withdrawal of ambassador or senior diplomatic mission staff",
+      "data_sources": ["diplomatic_cables", "embassy_advisories"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "At least 1 verified diplomatic recall"},
+      "weight": 0.85,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "P-02",
+      "domain": "political",
+      "description": "Unscheduled emergency cabinet or national security council session",
+      "data_sources": ["gdelt_events", "gdelt_gkg"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ corroborating reports of emergency security session"},
+      "weight": 0.65,
+      "decay_hours": 120,
+      "observability": "observable"
+    },
+    {
+      "id": "P-03",
+      "domain": "political",
+      "description": "Sudden cancellation of bilateral summits or high-level diplomatic visits",
+      "data_sources": ["gdelt_events", "gdelt_gkg"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ sources reporting summit cancellation"},
+      "weight": 0.6,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "P-04",
+      "domain": "political",
+      "description": "Formal suspension or abrogation of bilateral security or arms-control treaties",
+      "data_sources": ["gdelt_events", "parliamentary_monitor"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Verified treaty suspension announcement"},
+      "weight": 0.9,
+      "decay_hours": 504,
+      "observability": "partial"
+    },
+    {
+      "id": "P-05",
+      "domain": "political",
+      "description": "Issuance of urgent citizen evacuation advisories for target country",
+      "data_sources": ["gdelt_events", "gdelt_gkg"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ government travel/evacuation advisories"},
+      "weight": 0.85,
+      "decay_hours": 240,
+      "observability": "observable"
+    },
+    {
+      "id": "P-06",
+      "domain": "political",
+      "description": "Spike in hostile diplomatic protests, demarches, or persona non grata expulsions",
+      "data_sources": ["gdelt_events", "gdelt_gkg"],
+      "threshold": {"type": "rate", "metric": "event_count_72h", "op": ">=", "value": 3, "description": "3+ diplomatic expulsions or demarches in 72h"},
+      "weight": 0.7,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "P-07",
+      "domain": "political",
+      "description": "Declaration of state of emergency, martial law, or special security powers",
+      "data_sources": ["gdelt_events", "gov_cert"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Verified emergency decree"},
+      "weight": 0.95,
+      "decay_hours": 336,
+      "observability": "observable"
+    },
+    {
+      "id": "P-08",
+      "domain": "political",
+      "description": "Rapid passage of wartime mobilization or conscription legislation",
+      "data_sources": ["gdelt_gkg", "parliamentary_monitor"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Mobilization bill introduced or passed"},
+      "weight": 0.9,
+      "decay_hours": 504,
+      "observability": "partial"
+    },
+    {
+      "id": "P-09",
+      "domain": "political",
+      "description": "Sudden leadership reshuffle in defense, intelligence, or interior ministries",
+      "data_sources": ["gdelt_events", "parliamentary_monitor"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ senior security appointments or dismissals"},
+      "weight": 0.7,
+      "decay_hours": 240,
+      "observability": "partial"
+    },
+    {
+      "id": "P-10",
+      "domain": "political",
+      "description": "Unexplained closure of border crossings or suspension of visa issuance",
+      "data_sources": ["gdelt_events", "customs_manifest"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "Multiple border closures reported"},
+      "weight": 0.75,
+      "decay_hours": 168,
+      "observability": "partial"
+    },
+    {
+      "id": "P-11",
+      "domain": "political",
+      "description": "Joint alliance emergency consultations (e.g. Article 4 / coalition crisis talks)",
+      "data_sources": ["gdelt_gkg", "diplomatic_cables"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "Alliance emergency consultation convened"},
+      "weight": 0.8,
+      "decay_hours": 168,
+      "observability": "partial"
+    },
+    {
+      "id": "P-12",
+      "domain": "political",
+      "description": "Secretive high-level envoy travel to allied or neutral capitals",
+      "data_sources": ["diplomatic_cables", "adsb_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Unannounced VIP diplomatic flight"},
+      "weight": 0.55,
+      "decay_hours": 120,
+      "observability": "latent"
+    },
+    {
+      "id": "P-13",
+      "domain": "political",
+      "description": "Establishment of wartime command or shadow government continuity bodies",
+      "data_sources": ["diplomatic_cables", "sigint_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Continuity-of-government activation"},
+      "weight": 0.95,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "P-14",
+      "domain": "political",
+      "description": "Suspension of diplomatic pouch or secure embassy communications",
+      "data_sources": ["diplomatic_cables", "embassy_advisories"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Embassy comms suspension"},
+      "weight": 0.8,
+      "decay_hours": 168,
+      "observability": "latent"
+    },
+    {
+      "id": "P-15",
+      "domain": "political",
+      "description": "Destruction or evacuation of sensitive embassy archives",
+      "data_sources": ["embassy_advisories", "sigint_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Observed archive destruction at mission"},
+      "weight": 0.9,
+      "decay_hours": 120,
+      "observability": "latent"
+    },
+    {
+      "id": "P-16",
+      "domain": "political",
+      "description": "Coordinated recognition or annexation decrees for disputed territories",
+      "data_sources": ["parliamentary_monitor", "diplomatic_cables"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Formal annexation or recognition decree"},
+      "weight": 0.85,
+      "decay_hours": 504,
+      "observability": "latent"
+    },
+    {
+      "id": "P-17",
+      "domain": "political",
+      "description": "Revocation of foreign NGO, media, or observer mission accreditations",
+      "data_sources": ["parliamentary_monitor", "embassy_advisories"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ observer/media expulsions"},
+      "weight": 0.55,
+      "decay_hours": 240,
+      "observability": "latent"
+    },
+    {
+      "id": "P-18",
+      "domain": "political",
+      "description": "Pre-positioning of political/administrative cadres for occupied territory governance",
+      "data_sources": ["sigint_feed", "diplomatic_cables"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Cadre staging detected"},
+      "weight": 0.85,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "P-19",
+      "domain": "political",
+      "description": "Issuance of formal ultimatum or non-negotiable security demands",
+      "data_sources": ["diplomatic_cables", "parliamentary_monitor"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Formal state ultimatum delivered"},
+      "weight": 0.9,
+      "decay_hours": 168,
+      "observability": "latent"
+    },
+    {
+      "id": "P-20",
+      "domain": "political",
+      "description": "Abrupt cancellation of scheduled national elections or legislative sessions",
+      "data_sources": ["parliamentary_monitor"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Legislative or electoral suspension"},
+      "weight": 0.75,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "P-21",
+      "domain": "political",
+      "description": "Bilateral defense pact activation or mutual assistance invocation",
+      "data_sources": ["diplomatic_cables", "parliamentary_monitor"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Mutual defense clause invoked"},
+      "weight": 0.95,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "P-22",
+      "domain": "political",
+      "description": "Withdrawal from international dispute resolution or peacekeeping bodies",
+      "data_sources": ["diplomatic_cables"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Formal withdrawal notice filed"},
+      "weight": 0.7,
+      "decay_hours": 504,
+      "observability": "latent"
+    },
+    {
+      "id": "E-01",
+      "domain": "economic",
+      "description": "Announcement of broad export controls or strategic embargo on critical tech/materials",
+      "data_sources": ["gdelt_events", "gdelt_gkg"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ reports of new strategic export controls"},
+      "weight": 0.7,
+      "decay_hours": 336,
+      "observability": "observable"
+    },
+    {
+      "id": "E-02",
+      "domain": "economic",
+      "description": "Sudden imposition of sweeping financial sanctions or asset freezes",
+      "data_sources": ["gdelt_events", "gdelt_gkg"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ corroborated sanctions announcements"},
+      "weight": 0.75,
+      "decay_hours": 240,
+      "observability": "observable"
+    },
+    {
+      "id": "E-03",
+      "domain": "economic",
+      "description": "Abnormal spike in sovereign/energy supply disruption reporting",
+      "data_sources": ["gdelt_gkg", "hackernews"],
+      "threshold": {"type": "rate", "metric": "event_count_72h", "op": ">=", "value": 4, "description": "4+ energy/supply disruption events in 72h"},
+      "weight": 0.65,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "E-04",
+      "domain": "economic",
+      "description": "Emergency capital controls or foreign exchange trading restrictions",
+      "data_sources": ["gdelt_events", "central_bank_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Capital control measure enacted"},
+      "weight": 0.8,
+      "decay_hours": 240,
+      "observability": "partial"
+    },
+    {
+      "id": "E-05",
+      "domain": "economic",
+      "description": "State-directed liquidation of foreign sovereign debt holdings",
+      "data_sources": ["gdelt_gkg", "central_bank_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Abnormal sovereign bond selloff"},
+      "weight": 0.75,
+      "decay_hours": 336,
+      "observability": "partial"
+    },
+    {
+      "id": "E-06",
+      "domain": "economic",
+      "description": "Rapid stockpiling of strategic commodities (fuel, grain, rare earths, medical)",
+      "data_sources": ["gdelt_gkg", "customs_manifest"],
+      "threshold": {"type": "rate", "metric": "event_count_72h", "op": ">=", "value": 3, "description": "3+ strategic stockpiling signals"},
+      "weight": 0.7,
+      "decay_hours": 336,
+      "observability": "partial"
+    },
+    {
+      "id": "E-07",
+      "domain": "economic",
+      "description": "Cancellation of maritime war-risk insurance for key shipping corridors",
+      "data_sources": ["gdelt_events", "ais_maritime"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "War-risk insurance withdrawal notice"},
+      "weight": 0.8,
+      "decay_hours": 168,
+      "observability": "partial"
+    },
+    {
+      "id": "E-08",
+      "domain": "economic",
+      "description": "Conversion of commercial industrial plants to defense production",
+      "data_sources": ["supply_chain_erp", "central_bank_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Industrial mobilization directive"},
+      "weight": 0.85,
+      "decay_hours": 504,
+      "observability": "latent"
+    },
+    {
+      "id": "E-09",
+      "domain": "economic",
+      "description": "Disconnection or restriction of major banks from international clearing networks",
+      "data_sources": ["swift_monitor", "central_bank_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Clearing restriction detected"},
+      "weight": 0.9,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "E-10",
+      "domain": "economic",
+      "description": "Sudden freeze on commercial credit lines to strategic sectors",
+      "data_sources": ["central_bank_feed", "sec_edgar"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "Credit freeze across strategic firms"},
+      "weight": 0.7,
+      "decay_hours": 240,
+      "observability": "latent"
+    },
+    {
+      "id": "E-11",
+      "domain": "economic",
+      "description": "Emergency rationing of fuel, electricity, or essential consumer goods",
+      "data_sources": ["supply_chain_erp", "customs_manifest"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Rationing order issued"},
+      "weight": 0.85,
+      "decay_hours": 240,
+      "observability": "latent"
+    },
+    {
+      "id": "E-12",
+      "domain": "economic",
+      "description": "Sharp spike in central bank gold reserves or physical bullion repatriation",
+      "data_sources": ["central_bank_feed"],
+      "threshold": {"type": "rate", "metric": "reserve_delta_pct", "op": ">=", "value": 10, "description": "10%+ abnormal bullion movement"},
+      "weight": 0.65,
+      "decay_hours": 504,
+      "observability": "latent"
+    },
+    {
+      "id": "E-13",
+      "domain": "economic",
+      "description": "Requisitioning of commercial shipping, rail, or airfreight capacity by state",
+      "data_sources": ["ais_maritime", "customs_manifest"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ commercial fleet requisitions"},
+      "weight": 0.9,
+      "decay_hours": 240,
+      "observability": "latent"
+    },
+    {
+      "id": "E-14",
+      "domain": "economic",
+      "description": "Unscheduled bank holidays or ATM/cash withdrawal limits",
+      "data_sources": ["central_bank_feed", "swift_monitor"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Bank withdrawal restriction"},
+      "weight": 0.8,
+      "decay_hours": 120,
+      "observability": "latent"
+    },
+    {
+      "id": "E-15",
+      "domain": "economic",
+      "description": "Abrupt halt of raw material exports from key producer states",
+      "data_sources": ["customs_manifest"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Customs export halt"},
+      "weight": 0.75,
+      "decay_hours": 240,
+      "observability": "latent"
+    },
+    {
+      "id": "E-16",
+      "domain": "economic",
+      "description": "Surge in emergency defense supplemental budget allocations",
+      "data_sources": ["parliamentary_monitor", "central_bank_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Emergency defense budget passed"},
+      "weight": 0.7,
+      "decay_hours": 504,
+      "observability": "latent"
+    },
+    {
+      "id": "E-17",
+      "domain": "economic",
+      "description": "De-listing or forced divestment of foreign-owned strategic infrastructure stakes",
+      "data_sources": ["sec_edgar", "sanctions_list"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Forced strategic divestment"},
+      "weight": 0.65,
+      "decay_hours": 504,
+      "observability": "latent"
+    },
+    {
+      "id": "E-18",
+      "domain": "economic",
+      "description": "Activation of sovereign emergency price controls on food and energy",
+      "data_sources": ["central_bank_feed", "supply_chain_erp"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Emergency price control decree"},
+      "weight": 0.6,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "C-01",
+      "domain": "cyber",
+      "description": "Zero-day vulnerability disclosed with active in-the-wild exploitation",
+      "data_sources": ["nvd", "cisa_kev", "gov_cert"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "1+ active zero-day exploitation advisory"},
+      "weight": 0.9,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "C-02",
+      "domain": "cyber",
+      "description": "Surge in CISA KEV additions targeting edge/VPN/firewall appliances",
+      "data_sources": ["cisa_kev", "nvd"],
+      "threshold": {"type": "rate", "metric": "event_count_72h", "op": ">=", "value": 3, "description": "3+ edge appliance KEV entries in 72h"},
+      "weight": 0.85,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "C-03",
+      "domain": "cyber",
+      "description": "Critical vulnerability in widespread infrastructure (CVSS >= 9.0 and KEV listed)",
+      "data_sources": ["nvd", "cisa_kev"],
+      "threshold": {"type": "compound", "conditions": [{"field": "cvss", "op": ">=", "value": 9.0}, {"field": "kev_listed", "op": "==", "value": true}], "description": "cvss >= 9.0 AND kev_listed"},
+      "weight": 0.95,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "C-04",
+      "domain": "cyber",
+      "description": "Coordinated multi-CERT emergency advisories for active nation-state campaign",
+      "data_sources": ["gov_cert"],
+      "threshold": {"type": "count", "metric": "distinct_sources", "op": ">=", "value": 2, "description": "2+ national CERTs issuing matching advisory"},
+      "weight": 0.85,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "C-05",
+      "domain": "cyber",
+      "description": "Wiper or destructive malware campaign reported against government or enterprise",
+      "data_sources": ["gov_cert", "hackernews", "gdelt_events"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ sources reporting destructive wiper activity"},
+      "weight": 0.95,
+      "decay_hours": 120,
+      "observability": "observable"
+    },
+    {
+      "id": "C-06",
+      "domain": "cyber",
+      "description": "Software supply-chain compromise affecting widely deployed package or vendor",
+      "data_sources": ["nvd", "gov_cert", "hackernews"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ sources confirming supply-chain compromise"},
+      "weight": 0.9,
+      "decay_hours": 240,
+      "observability": "observable"
+    },
+    {
+      "id": "C-07",
+      "domain": "cyber",
+      "description": "Mass exploitation of public-facing authentication or RCE vulnerability",
+      "data_sources": ["nvd", "cisa_kev", "gov_cert"],
+      "threshold": {"type": "compound", "conditions": [{"field": "cvss", "op": ">=", "value": 8.0}, {"field": "event_count", "op": ">=", "value": 2}], "description": "CVSS >= 8.0 with 2+ exploitation reports"},
+      "weight": 0.8,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "C-08",
+      "domain": "cyber",
+      "description": "Large-scale DDoS campaign targeting financial, government, or telecom portals",
+      "data_sources": ["gdelt_events", "hackernews", "gov_cert"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ reports of coordinated DDoS outages"},
+      "weight": 0.65,
+      "decay_hours": 72,
+      "observability": "observable"
+    },
+    {
+      "id": "C-09",
+      "domain": "cyber",
+      "description": "Ransomware wave hitting healthcare, municipal, or logistics operators",
+      "data_sources": ["gov_cert", "gdelt_events", "cisa_kev"],
+      "threshold": {"type": "rate", "metric": "event_count_72h", "op": ">=", "value": 3, "description": "3+ critical-sector ransomware incidents in 72h"},
+      "weight": 0.75,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "C-10",
+      "domain": "cyber",
+      "description": "Exploitation of ICS/SCADA or OT protocol vulnerabilities",
+      "data_sources": ["nvd", "cisa_kev", "gov_cert"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "1+ ICS/OT vulnerability with active exploit or KEV"},
+      "weight": 0.9,
+      "decay_hours": 240,
+      "observability": "observable"
+    },
+    {
+      "id": "C-11",
+      "domain": "cyber",
+      "description": "Compromise of cloud identity provider, SSO, or certificate authority",
+      "data_sources": ["gov_cert", "hackernews", "nvd"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ corroborating reports of IdP/CA breach"},
+      "weight": 0.85,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "C-12",
+      "domain": "cyber",
+      "description": "Rapid publication of weaponized PoC exploit for critical CVE",
+      "data_sources": ["nvd", "hackernews"],
+      "threshold": {"type": "compound", "conditions": [{"field": "cvss", "op": ">=", "value": 8.5}, {"field": "poc_available", "op": "==", "value": true}], "description": "CVSS >= 8.5 with public PoC"},
+      "weight": 0.7,
+      "decay_hours": 120,
+      "observability": "observable"
+    },
+    {
+      "id": "C-13",
+      "domain": "cyber",
+      "description": "Espionage intrusion campaign targeting defense industrial base or ministries",
+      "data_sources": ["gov_cert", "gdelt_gkg"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ advisories on defense/gov APT intrusion"},
+      "weight": 0.85,
+      "decay_hours": 240,
+      "observability": "observable"
+    },
+    {
+      "id": "C-14",
+      "domain": "cyber",
+      "description": "Anomalous BGP route hijacking or prefix withdrawal affecting national ASNs",
+      "data_sources": ["hackernews", "bgp_stream"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Verified BGP hijack of strategic ASN"},
+      "weight": 0.8,
+      "decay_hours": 72,
+      "observability": "partial"
+    },
+    {
+      "id": "C-15",
+      "domain": "cyber",
+      "description": "Surge in threat-actor C2 infrastructure staging against target region",
+      "data_sources": ["gov_cert", "otx"],
+      "threshold": {"type": "rate", "metric": "ioc_count_24h", "op": ">=", "value": 20, "description": "20+ correlated C2 IOCs in 24h"},
+      "weight": 0.7,
+      "decay_hours": 120,
+      "observability": "partial"
+    },
+    {
+      "id": "C-16",
+      "domain": "cyber",
+      "description": "Mass internet-wide scanning for specific newly disclosed port or service",
+      "data_sources": ["hackernews", "shodan"],
+      "threshold": {"type": "rate", "metric": "scan_spike_pct", "op": ">=", "value": 200, "description": "200%+ scanning spike on target port"},
+      "weight": 0.6,
+      "decay_hours": 72,
+      "observability": "partial"
+    },
+    {
+      "id": "C-17",
+      "domain": "cyber",
+      "description": "Registration of lookalike government/military domains for spearphishing",
+      "data_sources": ["gov_cert", "whois_rdap"],
+      "threshold": {"type": "count", "metric": "domain_count", "op": ">=", "value": 5, "description": "5+ lookalike domains registered in 48h"},
+      "weight": 0.65,
+      "decay_hours": 120,
+      "observability": "partial"
+    },
+    {
+      "id": "C-18",
+      "domain": "cyber",
+      "description": "DNS root or country-code TLD resolution degradation",
+      "data_sources": ["hackernews", "ripe_atlas"],
+      "threshold": {"type": "count", "metric": "probe_failures", "op": ">=", "value": 10, "description": "Widespread ccTLD resolution failure"},
+      "weight": 0.8,
+      "decay_hours": 48,
+      "observability": "partial"
+    },
+    {
+      "id": "C-19",
+      "domain": "cyber",
+      "description": "Darkweb/forum auction of initial access to critical infrastructure networks",
+      "data_sources": ["darkweb_monitor"],
+      "threshold": {"type": "count", "metric": "listing_count", "op": ">=", "value": 1, "description": "Verified access broker listing for CI target"},
+      "weight": 0.85,
+      "decay_hours": 168,
+      "observability": "latent"
+    },
+    {
+      "id": "C-20",
+      "domain": "cyber",
+      "description": "Pre-positioning of dormant implants in telecommunications core routers",
+      "data_sources": ["sigint_feed", "otx"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Telco core implant detected"},
+      "weight": 0.95,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "C-21",
+      "domain": "cyber",
+      "description": "Coordinated compromise of satellite ground-station or VSAT modems",
+      "data_sources": ["sigint_feed", "telecom_outage"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Satcom modem disruption"},
+      "weight": 0.9,
+      "decay_hours": 168,
+      "observability": "latent"
+    },
+    {
+      "id": "C-22",
+      "domain": "cyber",
+      "description": "Sudden mobilization of state-aligned hacktivist collectives on encrypted channels",
+      "data_sources": ["telegram", "darkweb_monitor"],
+      "threshold": {"type": "rate", "metric": "call_to_action_24h", "op": ">=", "value": 5, "description": "5+ coordinated targeting lists posted"},
+      "weight": 0.65,
+      "decay_hours": 96,
+      "observability": "latent"
+    },
+    {
+      "id": "C-23",
+      "domain": "cyber",
+      "description": "Exfiltration of defense contractor source code or hardware schematics",
+      "data_sources": ["darkweb_monitor", "sigint_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Confirmed defense IP exfiltration"},
+      "weight": 0.8,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "C-24",
+      "domain": "cyber",
+      "description": "Testing of automated cyber-physical kill-switch payloads in staging labs",
+      "data_sources": ["sigint_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "OT payload staging observed"},
+      "weight": 0.9,
+      "decay_hours": 240,
+      "observability": "latent"
+    },
+    {
+      "id": "C-25",
+      "domain": "cyber",
+      "description": "Unexplained mass certificate revocation across national PKI hierarchy",
+      "data_sources": ["ripe_atlas", "whois_rdap"],
+      "threshold": {"type": "rate", "metric": "revocation_spike", "op": ">=", "value": 50, "description": "50+ abnormal PKI revocations"},
+      "weight": 0.75,
+      "decay_hours": 120,
+      "observability": "latent"
+    },
+    {
+      "id": "I-01",
+      "domain": "information",
+      "description": "Sharp negative shift in GDELT media tone toward target state or alliance",
+      "data_sources": ["gdelt_gkg"],
+      "threshold": {"type": "severity", "metric": "tone_delta", "op": "<=", "value": -3.0, "description": "GDELT average tone drops by >= 3.0 points"},
+      "weight": 0.65,
+      "decay_hours": 96,
+      "observability": "observable"
+    },
+    {
+      "id": "I-02",
+      "domain": "information",
+      "description": "Synchronized state-media narrative alleging imminent foreign provocation",
+      "data_sources": ["gdelt_gkg", "gdelt_events"],
+      "threshold": {"type": "rate", "metric": "event_count_48h", "op": ">=", "value": 4, "description": "4+ synchronized provocation-claim articles in 48h"},
+      "weight": 0.8,
+      "decay_hours": 120,
+      "observability": "observable"
+    },
+    {
+      "id": "I-03",
+      "domain": "information",
+      "description": "Fabricated atrocity or false-flag incident claims amplified across news wires",
+      "data_sources": ["gdelt_events", "gdelt_gkg"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 3, "description": "3+ uncorroborated atrocity/false-flag reports"},
+      "weight": 0.85,
+      "decay_hours": 120,
+      "observability": "observable"
+    },
+    {
+      "id": "I-04",
+      "domain": "information",
+      "description": "Coordinated disinformation campaign targeting election or democratic legitimacy",
+      "data_sources": ["gdelt_gkg", "hackernews"],
+      "threshold": {"type": "rate", "metric": "event_count_72h", "op": ">=", "value": 3, "description": "3+ election-interference narrative clusters"},
+      "weight": 0.7,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "I-05",
+      "domain": "information",
+      "description": "Sudden state censorship or blocking of independent/foreign news platforms",
+      "data_sources": ["gdelt_events", "hackernews"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ reports of platform blocking"},
+      "weight": 0.7,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "I-06",
+      "domain": "information",
+      "description": "Dehumanizing or existential-threat framing in official state speeches",
+      "data_sources": ["gdelt_gkg"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ official speeches with existential-threat themes"},
+      "weight": 0.75,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "I-07",
+      "domain": "information",
+      "description": "Hack-and-leak operation releasing altered or selective diplomatic/defense docs",
+      "data_sources": ["gdelt_events", "gov_cert", "hackernews"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ reports of strategic leak amplification"},
+      "weight": 0.8,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "I-08",
+      "domain": "information",
+      "description": "Surge in AI-generated synthetic media or deepfake impersonation of leaders",
+      "data_sources": ["gdelt_gkg", "hackernews"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ verified deepfake leadership incidents"},
+      "weight": 0.7,
+      "decay_hours": 120,
+      "observability": "observable"
+    },
+    {
+      "id": "I-09",
+      "domain": "information",
+      "description": "Botnet amplification of panic narratives (bank runs, fuel shortages, evacuations)",
+      "data_sources": ["gdelt_gkg", "telegram"],
+      "threshold": {"type": "rate", "metric": "burst_score", "op": ">=", "value": 3, "description": "3x baseline panic-narrative amplification"},
+      "weight": 0.75,
+      "decay_hours": 72,
+      "observability": "partial"
+    },
+    {
+      "id": "I-10",
+      "domain": "information",
+      "description": "Creation of clone news sites mimicking trusted Western or local outlets",
+      "data_sources": ["gdelt_gkg", "whois_rdap"],
+      "threshold": {"type": "count", "metric": "domain_count", "op": ">=", "value": 3, "description": "3+ Doppelganger-style clone domains"},
+      "weight": 0.7,
+      "decay_hours": 168,
+      "observability": "partial"
+    },
+    {
+      "id": "I-11",
+      "domain": "information",
+      "description": "Coordinated harassment or doxxing of journalists and OSINT researchers",
+      "data_sources": ["hackernews", "telegram"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 3, "description": "3+ targeted researcher harassment events"},
+      "weight": 0.55,
+      "decay_hours": 120,
+      "observability": "partial"
+    },
+    {
+      "id": "I-12",
+      "domain": "information",
+      "description": "Pre-planned legal justification narratives for cross-border intervention",
+      "data_sources": ["gdelt_gkg", "parliamentary_monitor"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ legal-pretext statements"},
+      "weight": 0.8,
+      "decay_hours": 240,
+      "observability": "partial"
+    },
+    {
+      "id": "I-13",
+      "domain": "information",
+      "description": "GPS/AIS spoofing paired with false maritime incident claims",
+      "data_sources": ["gdelt_events", "ais_maritime"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Spoofed track paired with media claim"},
+      "weight": 0.8,
+      "decay_hours": 96,
+      "observability": "partial"
+    },
+    {
+      "id": "I-14",
+      "domain": "information",
+      "description": "Activation of sleeper influence accounts dormant for 6+ months",
+      "data_sources": ["telegram", "social_firehose"],
+      "threshold": {"type": "rate", "metric": "account_count", "op": ">=", "value": 50, "description": "50+ dormant accounts activating simultaneously"},
+      "weight": 0.75,
+      "decay_hours": 120,
+      "observability": "latent"
+    },
+    {
+      "id": "I-15",
+      "domain": "information",
+      "description": "Jamming or hijacking of terrestrial radio/TV broadcast frequencies",
+      "data_sources": ["sigint_feed", "telecom_outage"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Broadcast hijack or jamming confirmed"},
+      "weight": 0.85,
+      "decay_hours": 72,
+      "observability": "latent"
+    },
+    {
+      "id": "I-16",
+      "domain": "information",
+      "description": "Distribution of pre-printed propaganda leaflets or emergency broadcast scripts",
+      "data_sources": ["sigint_feed", "diplomatic_cables"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Pre-staged psyops material detected"},
+      "weight": 0.85,
+      "decay_hours": 168,
+      "observability": "latent"
+    },
+    {
+      "id": "I-17",
+      "domain": "information",
+      "description": "Targeted SMS/cell-broadcast spoofing in border or military garrison towns",
+      "data_sources": ["telecom_outage", "sigint_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Spoofed SMS blast detected"},
+      "weight": 0.9,
+      "decay_hours": 72,
+      "observability": "latent"
+    },
+    {
+      "id": "I-18",
+      "domain": "information",
+      "description": "Editorial takeover or sudden replacement of state broadcast leadership",
+      "data_sources": ["parliamentary_monitor"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Broadcast leadership purged"},
+      "weight": 0.7,
+      "decay_hours": 240,
+      "observability": "latent"
+    },
+    {
+      "id": "I-19",
+      "domain": "information",
+      "description": "Suppression of casualty, troop-movement, or economic statistics",
+      "data_sources": ["parliamentary_monitor", "central_bank_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ official statistical series classified"},
+      "weight": 0.75,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "I-20",
+      "domain": "information",
+      "description": "Covert funding flows to foreign fringe media and agitator networks",
+      "data_sources": ["swift_monitor", "sanctions_list"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Illicit media proxy transfer flagged"},
+      "weight": 0.65,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "D-01",
+      "domain": "civil_defense",
+      "description": "Unscheduled nationwide civil-defense siren or emergency alert tests",
+      "data_sources": ["gdelt_events", "gdelt_gkg"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ reports of unscheduled civil alert drills"},
+      "weight": 0.75,
+      "decay_hours": 120,
+      "observability": "observable"
+    },
+    {
+      "id": "D-02",
+      "domain": "civil_defense",
+      "description": "Mass evacuation orders for border provinces or coastal cities",
+      "data_sources": ["gdelt_events", "gdelt_gkg"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ corroborated civilian evacuation orders"},
+      "weight": 0.9,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "D-03",
+      "domain": "civil_defense",
+      "description": "Issuance of widespread airspace closures or NOTAMs over civilian corridors",
+      "data_sources": ["gdelt_events", "notam_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Wide-area airspace closure NOTAM"},
+      "weight": 0.85,
+      "decay_hours": 96,
+      "observability": "partial"
+    },
+    {
+      "id": "D-04",
+      "domain": "civil_defense",
+      "description": "Emergency blood-bank drives and field hospital mobilization",
+      "data_sources": ["gdelt_gkg", "civil_alert_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ regional blood/hospital surge notices"},
+      "weight": 0.85,
+      "decay_hours": 168,
+      "observability": "partial"
+    },
+    {
+      "id": "D-05",
+      "domain": "civil_defense",
+      "description": "Public inspection, clearing, and restocking of bomb/fallout shelters",
+      "data_sources": ["gdelt_gkg", "shelter_registry"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ municipal shelter readiness orders"},
+      "weight": 0.75,
+      "decay_hours": 240,
+      "observability": "partial"
+    },
+    {
+      "id": "D-06",
+      "domain": "civil_defense",
+      "description": "Activation of national guard or territorial civil-defense reserve units",
+      "data_sources": ["civil_alert_feed", "parliamentary_monitor"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Civil-defense reserve call-up"},
+      "weight": 0.85,
+      "decay_hours": 240,
+      "observability": "latent"
+    },
+    {
+      "id": "D-07",
+      "domain": "civil_defense",
+      "description": "Distribution of potassium iodide (KI) tablets or CBRN protective kits",
+      "data_sources": ["civil_alert_feed", "supply_chain_erp"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Public CBRN kit distribution"},
+      "weight": 0.95,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "D-08",
+      "domain": "civil_defense",
+      "description": "Clearing of major hospital wards for anticipated mass-casualty influx",
+      "data_sources": ["civil_alert_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "Elective surgeries cancelled across region"},
+      "weight": 0.9,
+      "decay_hours": 120,
+      "observability": "latent"
+    },
+    {
+      "id": "D-09",
+      "domain": "civil_defense",
+      "description": "Imposition of blackout restrictions or curfew in strategic cities",
+      "data_sources": ["civil_alert_feed", "diplomatic_cables"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Urban blackout/curfew order"},
+      "weight": 0.85,
+      "decay_hours": 120,
+      "observability": "latent"
+    },
+    {
+      "id": "D-10",
+      "domain": "civil_defense",
+      "description": "Evacuation of national museum collections, archives, and cultural treasures",
+      "data_sources": ["diplomatic_cables", "shelter_registry"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Cultural heritage evacuation started"},
+      "weight": 0.8,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "D-11",
+      "domain": "civil_defense",
+      "description": "Re-routing of civilian passenger aviation away from border flight regions",
+      "data_sources": ["notam_feed", "adsb_feed"],
+      "threshold": {"type": "rate", "metric": "reroute_pct", "op": ">=", "value": 50, "description": "50%+ commercial traffic rerouted"},
+      "weight": 0.8,
+      "decay_hours": 72,
+      "observability": "latent"
+    },
+    {
+      "id": "D-12",
+      "domain": "civil_defense",
+      "description": "Deployment of mobile emergency communications towers in border zones",
+      "data_sources": ["telecom_outage", "satellite_imagery"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ mobile comms deployments observed"},
+      "weight": 0.7,
+      "decay_hours": 120,
+      "observability": "latent"
+    },
+    {
+      "id": "D-13",
+      "domain": "civil_defense",
+      "description": "Suspension of schools and universities in border or capital districts",
+      "data_sources": ["civil_alert_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "District-wide school closure"},
+      "weight": 0.7,
+      "decay_hours": 120,
+      "observability": "latent"
+    },
+    {
+      "id": "D-14",
+      "domain": "civil_defense",
+      "description": "Conversion of metro stations and underground garages into designated shelters",
+      "data_sources": ["shelter_registry", "civil_alert_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Transit shelter conversion"},
+      "weight": 0.8,
+      "decay_hours": 168,
+      "observability": "latent"
+    },
+    {
+      "id": "D-15",
+      "domain": "civil_defense",
+      "description": "Pre-positioning of emergency food, water, and generator stocks in municipalities",
+      "data_sources": ["supply_chain_erp", "shelter_registry"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 3, "description": "3+ municipal emergency stock deployments"},
+      "weight": 0.7,
+      "decay_hours": 240,
+      "observability": "latent"
+    },
+    {
+      "id": "D-16",
+      "domain": "civil_defense",
+      "description": "Issuance of public survival/preparedness handbooks by civil ministries",
+      "data_sources": ["civil_alert_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "National preparedness booklet issued"},
+      "weight": 0.55,
+      "decay_hours": 504,
+      "observability": "latent"
+    },
+    {
+      "id": "D-17",
+      "domain": "civil_defense",
+      "description": "Restrictions on civilian drone flights and amateur radio transmissions",
+      "data_sources": ["notam_feed", "civil_alert_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Blanket civilian RF/UAS ban"},
+      "weight": 0.7,
+      "decay_hours": 168,
+      "observability": "latent"
+    },
+    {
+      "id": "D-18",
+      "domain": "civil_defense",
+      "description": "Emergency recall of medical, firefighting, and rescue personnel from leave",
+      "data_sources": ["civil_alert_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "First-responder leave cancelled"},
+      "weight": 0.85,
+      "decay_hours": 120,
+      "observability": "latent"
+    },
+    {
+      "id": "D-19",
+      "domain": "civil_defense",
+      "description": "Relocation of key government ministries to hardened alternate command sites",
+      "data_sources": ["sigint_feed", "diplomatic_cables"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Ministry relocation to bunker/alternate site"},
+      "weight": 0.95,
+      "decay_hours": 240,
+      "observability": "latent"
+    },
+    {
+      "id": "K-01",
+      "domain": "critical_infrastructure",
+      "description": "Confirmed cyber or physical disruption to regional electric power grid",
+      "data_sources": ["gdelt_events", "gov_cert", "hackernews"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ sources confirming grid outage"},
+      "weight": 0.9,
+      "decay_hours": 120,
+      "observability": "observable"
+    },
+    {
+      "id": "K-02",
+      "domain": "critical_infrastructure",
+      "description": "Subsea telecom cable or offshore pipeline damage in strategic chokepoint",
+      "data_sources": ["gdelt_events", "gdelt_gkg", "hackernews"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ reports of subsea cable/pipeline cut"},
+      "weight": 0.85,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "K-03",
+      "domain": "critical_infrastructure",
+      "description": "Critical vulnerability or active intrusion in water, energy, or transport OT",
+      "data_sources": ["nvd", "cisa_kev", "gov_cert"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "1+ critical CI OT advisory"},
+      "weight": 0.85,
+      "decay_hours": 168,
+      "observability": "observable"
+    },
+    {
+      "id": "K-04",
+      "domain": "critical_infrastructure",
+      "description": "Disruption to major port, rail hub, or airport operations",
+      "data_sources": ["gdelt_events", "gdelt_gkg"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ reports of strategic transport hub outage"},
+      "weight": 0.75,
+      "decay_hours": 96,
+      "observability": "observable"
+    },
+    {
+      "id": "K-05",
+      "domain": "critical_infrastructure",
+      "description": "Widespread national internet connectivity drop or ISP backbone outage",
+      "data_sources": ["hackernews", "ripe_atlas"],
+      "threshold": {"type": "rate", "metric": "traffic_drop_pct", "op": ">=", "value": 30, "description": "30%+ national connectivity drop"},
+      "weight": 0.85,
+      "decay_hours": 48,
+      "observability": "partial"
+    },
+    {
+      "id": "K-06",
+      "domain": "critical_infrastructure",
+      "description": "Abnormal grid frequency instability or unscheduled substation isolations",
+      "data_sources": ["gdelt_events", "energy_grid_api"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ substation isolation events"},
+      "weight": 0.8,
+      "decay_hours": 72,
+      "observability": "partial"
+    },
+    {
+      "id": "K-07",
+      "domain": "critical_infrastructure",
+      "description": "Unexplained GNSS/GPS jamming across major maritime or aviation corridors",
+      "data_sources": ["gdelt_events", "adsb_feed"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ wide-area GNSS interference reports"},
+      "weight": 0.8,
+      "decay_hours": 96,
+      "observability": "partial"
+    },
+    {
+      "id": "K-08",
+      "domain": "critical_infrastructure",
+      "description": "Disconnection of national power grid from neighboring synchronous interconnectors",
+      "data_sources": ["energy_grid_api", "grid_frequency"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Cross-border grid desynchronization"},
+      "weight": 0.9,
+      "decay_hours": 168,
+      "observability": "latent"
+    },
+    {
+      "id": "K-09",
+      "domain": "critical_infrastructure",
+      "description": "Physical sabotage or drone incursion at nuclear, hydro, or LNG facilities",
+      "data_sources": ["scada_telemetry", "satellite_imagery"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Confirmed security breach at strategic energy site"},
+      "weight": 0.95,
+      "decay_hours": 168,
+      "observability": "latent"
+    },
+    {
+      "id": "K-10",
+      "domain": "critical_infrastructure",
+      "description": "Emergency rerouting of railway rolling stock for military heavy-lift priority",
+      "data_sources": ["supply_chain_erp", "satellite_imagery"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ rail corridors cleared for military transport"},
+      "weight": 0.85,
+      "decay_hours": 168,
+      "observability": "latent"
+    },
+    {
+      "id": "K-11",
+      "domain": "critical_infrastructure",
+      "description": "Closure of strategic maritime straits, canals, or port approaches",
+      "data_sources": ["ais_maritime", "military_ais"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Maritime chokepoint closure"},
+      "weight": 0.9,
+      "decay_hours": 168,
+      "observability": "latent"
+    },
+    {
+      "id": "K-12",
+      "domain": "critical_infrastructure",
+      "description": "Sudden shutdown of cross-border oil or natural gas pipelines",
+      "data_sources": ["energy_grid_api", "scada_telemetry"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Cross-border pipeline flow halted"},
+      "weight": 0.85,
+      "decay_hours": 240,
+      "observability": "latent"
+    },
+    {
+      "id": "K-13",
+      "domain": "critical_infrastructure",
+      "description": "Degradation of national payment card and interbank settlement networks",
+      "data_sources": ["swift_monitor", "telecom_outage"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "National payment rails outage"},
+      "weight": 0.85,
+      "decay_hours": 72,
+      "observability": "latent"
+    },
+    {
+      "id": "K-14",
+      "domain": "critical_infrastructure",
+      "description": "Unscheduled maintenance or defensive shutdown of nuclear power reactors",
+      "data_sources": ["energy_grid_api", "scada_telemetry"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Precautionary reactor shutdown"},
+      "weight": 0.85,
+      "decay_hours": 240,
+      "observability": "latent"
+    },
+    {
+      "id": "K-15",
+      "domain": "critical_infrastructure",
+      "description": "Tampering or loss of telemetry in municipal water treatment SCADA",
+      "data_sources": ["scada_telemetry"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "Water SCADA telemetry anomaly"},
+      "weight": 0.85,
+      "decay_hours": 96,
+      "observability": "latent"
+    },
+    {
+      "id": "K-16",
+      "domain": "critical_infrastructure",
+      "description": "Cellular network congestion or selective tower shutdowns in border regions",
+      "data_sources": ["telecom_outage"],
+      "threshold": {"type": "rate", "metric": "cell_outage_pct", "op": ">=", "value": 25, "description": "25%+ regional cell tower outage"},
+      "weight": 0.75,
+      "decay_hours": 72,
+      "observability": "latent"
+    },
+    {
+      "id": "K-17",
+      "domain": "critical_infrastructure",
+      "description": "Emergency hardening or sandbagging of substations and transformer yards",
+      "data_sources": ["satellite_imagery"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 2, "description": "2+ substations physically fortified"},
+      "weight": 0.75,
+      "decay_hours": 336,
+      "observability": "latent"
+    },
+    {
+      "id": "K-18",
+      "domain": "critical_infrastructure",
+      "description": "Activation of backup diesel generation at government and hospital campuses",
+      "data_sources": ["grid_frequency", "scada_telemetry"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 3, "description": "3+ critical facilities switching to islanded power"},
+      "weight": 0.8,
+      "decay_hours": 72,
+      "observability": "latent"
+    },
+    {
+      "id": "K-19",
+      "domain": "critical_infrastructure",
+      "description": "Disruption of air-traffic control radar or VHF communications",
+      "data_sources": ["notam_feed", "telecom_outage"],
+      "threshold": {"type": "count", "metric": "event_count", "op": ">=", "value": 1, "description": "ATC radar/comms outage"},
+      "weight": 0.9,
+      "decay_hours": 48,
+      "observability": "latent"
+    }
+  ]
+}
