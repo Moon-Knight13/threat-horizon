@@ -108,6 +108,39 @@ def _render_countermeasures_section(st: Any, payload: dict[str, Any]) -> None:
     render_countermeasures_panel(payload.get("countermeasures") or [], st_module=st)
 
 
+def _render_executive_signal_section(st: Any, payload: dict[str, Any]) -> None:
+    """Render Noise-to-Signal executive strip when rich widgets are supported."""
+    if not _supports(st, "expander", "warning", "info", "markdown"):
+        return
+    from threat_horizon.dashboard.components.brief_views import render_executive_signal
+
+    render_executive_signal(payload, st_module=st)
+
+
+def _render_triangulation_proofs_section(st: Any, payload: dict[str, Any]) -> None:
+    """Render triangulation proof cards when rich widgets are supported."""
+    if not _supports(st, "expander", "warning", "info", "markdown"):
+        return
+    from threat_horizon.dashboard.components.brief_views import (
+        render_triangulation_proof_cards,
+    )
+
+    render_triangulation_proof_cards(payload.get("triangulation_proofs"), st_module=st)
+
+
+def _render_iw_evidence_section(st: Any, payload: dict[str, Any]) -> None:
+    """Render Grabo I&W evidence chain when rich widgets are supported."""
+    if not _supports(st, "expander", "warning", "info", "markdown"):
+        return
+    from threat_horizon.dashboard.components.brief_views import render_iw_evidence_chain
+
+    render_iw_evidence_chain(
+        payload.get("iw_evidence"),
+        payload.get("warnings"),
+        st_module=st,
+    )
+
+
 def personal_space(st_module: Any = None, data: dict[str, Any] | None = None) -> SpaceTheme:
     """Render the Personal space layout (FR-33, cyan accent)."""
     st = _resolve_st(st_module)
@@ -124,6 +157,8 @@ def personal_space(st_module: Any = None, data: dict[str, Any] | None = None) ->
             st.metric("Relevant Clusters", payload.get("relevant_clusters", 0))
         with col2:
             st.metric("Homelab CVEs", payload.get("homelab_cves", 0))
+        _render_executive_signal_section(st, payload)
+        _render_triangulation_proofs_section(st, payload)
         _render_overview_map(st, payload)
         _render_sources_section(st, payload)
 
@@ -175,6 +210,8 @@ def business_space(st_module: Any = None, data: dict[str, Any] | None = None) ->
     with tab_overview:
         st.subheader("Financial Exposure Summary (£)")
         st.metric("Estimated Exposure (GBP)", payload.get("exposure_gbp", "£0"))
+        _render_executive_signal_section(st, payload)
+        _render_triangulation_proofs_section(st, payload)
         _render_overview_map(st, payload)
         _render_sources_section(st, payload)
 
@@ -214,6 +251,8 @@ def defence_space(st_module: Any = None, data: dict[str, Any] | None = None) -> 
     with tab_overview:
         st.subheader("Operational Picture & Map View")
         st.metric("Imposed Cost Index", payload.get("imposed_cost", "0"))
+        _render_executive_signal_section(st, payload)
+        _render_triangulation_proofs_section(st, payload)
         _render_overview_map(st, payload)
         _render_sources_section(st, payload)
 
@@ -227,6 +266,7 @@ def defence_space(st_module: Any = None, data: dict[str, Any] | None = None) -> 
         st.subheader("Grabo I&W Firing Indicators")
         st.caption("Active indicator IDs and cross-domain escalation posture.")
         _render_iw_tab(st, payload)
+        _render_iw_evidence_section(st, payload)
 
     with tab_detail:
         st.subheader("Attribution & Imposed Cost")

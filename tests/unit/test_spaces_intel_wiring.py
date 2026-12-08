@@ -103,6 +103,18 @@ class TestSpacesIntelWiring:
         assert "Triangulation & Contradiction Analysis" in st.subheaders
         assert "Suggested Narratives & Longitudinal Timeline" in st.subheaders
         assert "Defensive Countermeasures (D3FEND & DISARM Blue)" in st.subheaders
+        assert "Triangulation Proof Cards" in st.subheaders
+        assert any("th-signal-strip" in m for m in st.markdowns)
         assert len(st.expanders) >= 1
         assert len(st.bar_charts) == 1
         assert len(st.dataframes) >= 4
+
+    def test_defence_space_renders_unified_brief_and_iw_evidence_chain(self) -> None:
+        st = RichFakeStreamlit()
+        payload = load_fixture_dashboard_data()
+
+        defence_space(st_module=st, data=payload)
+
+        assert "Triangulation Proof Cards" in st.subheaders
+        assert "Grabo I&W Evidence Chain" in st.subheaders
+        assert any("th-proof-card" in m for m in st.markdowns)
