@@ -75,6 +75,16 @@ def render_executive_signal(
     }
 
 
+def _origin_badge(origin: str | None, *, is_live: bool = False) -> str:
+    """Return a transparent provenance label: LIVE OSINT vs SIMULATED OPERATIONAL FEED."""
+    norm = (origin or "").strip().lower()
+    if norm == "live" or (not norm and is_live):
+        return "LIVE OSINT"
+    if norm in {"simulated", "mock_operational", "demo"}:
+        return "SIMULATED OPERATIONAL FEED"
+    return "SIMULATED OPERATIONAL FEED"
+
+
 def _render_grade_pills_html(pills: Sequence[Mapping[str, Any]]) -> str:
     """Build HTML pills showing domain, source, grade badge, and event count."""
     parts: list[str] = []
@@ -119,16 +129,19 @@ def render_triangulation_proof_cards(
     for idx, proof in enumerate(visible):
         title = escape(str(proof.get("title", proof.get("cluster_id", f"Cluster {idx + 1}"))))
         confidence_pct = int(proof.get("confidence_pct", 0))
+        origin_label = _origin_badge(proof.get("origin"))
         pills = proof.get("domain_grade_pills") or []
         pills_html = _render_grade_pills_html(pills)
 
         st.markdown(
             f'<div class="th-proof-card">'
-            f"<div><strong>{title}</strong> — Confidence: <strong>{confidence_pct}%</strong></div>"
+            f"<div><strong>{title}</strong> — Confidence: <strong>{confidence_pct}%</strong> "
+            f"· <code>{origin_label}</code></div>"
             f'<div style="margin-top: 0.4rem;">{pills_html}</div>'
             f"</div>",
             unsafe_allow_html=True,
         )
+        st.markdown(f"**So What?** {build_so_what_summary(proof)}")
 
         breakdown = proof.get("breakdown") or {}
         st.caption(
@@ -204,3 +217,142 @@ def render_iw_evidence_chain(
                 st.caption("No source URLs attached to this indicator.")
 
     return items
+
+
+def _severity_from_confidence(confidence_pct: int) -> str:
+    if confidence_pct >= 75:
+        return "HIGH"
+    if confidence_pct >= 50:
+        return "ELEVATED"
+    return "ROUTINE"
+
+
+def build_so_what_summary(proof: Mapping[str, Any]) -> str:
+    """Translate a technical cluster proof into a plain-English operational 'So What?'."""
+    confidence_pct = int(proof.get("confidence_pct", 0))
+    severity = _severity_from_confidence(confidence_pct)
+    pills = proof.get("domain_grade_pills") or []
+    domains = sorted({str(p.get("domain", "")).strip() for p in pills if p.get("domain")})
+    source_count = sum(int(p.get("count", 1)) for p in pills) or 1
+
+    raw_entities = [
+        str(e).strip()
+        for e in (proof.get("shared_entities") or [])
+        if str(e).strip() and not str(e).strip().upper().startswith("CVE-")
+    ]
+    focus_area = ", ".join(raw_entities[:3]) if raw_entities else (
+        ", ".join(domains[:2]) if domains else "core operations"
+    )
+    domain_phrase = " and ".join(domains[:2]) if domains else "multi-domain"
+
+    if proof.get("contradiction_flag") or proof.get("analyst_review"):
+        posture_action = (
+            "Conflicting reports detected — task watch officers to verify before escalating."
+        )
+    elif severity == "HIGH":
+        posture_action = (
+            "Immediate readiness check recommended: harden exposed capabilities "
+            "and brief leadership."
+        )
+    elif severity == "ELEVATED":
+        posture_action = (
+            "Maintain heightened watch and review defensive posture for affected capabilities."
+        )
+    else:
+        posture_action = "Monitor routinely; no immediate operational posture change required."
+
+    return (
+        f"{severity}: {source_count} report(s) across {domain_phrase} channels indicate "
+        f"potential impact on {focus_area}. {posture_action}"
+    )
+
+
+def render_commander_brief(
+    data: Mapping[str, Any] | None,
+    *,
+    st_module: Any = None,
+) -> dict[str, Any]:
+    """Render a 30-second plain-English Commander Brief leading with mission impact."""
+    st = _resolve_st(st_module)
+    payload = data or {}
+    st.subheader("30-Second Commander Brief — Mission Impact & Posture")
+
+    warnings = payload.get("warnings") or {}
+    posture = str(warnings.get("overall_level", "ROUTINE")).upper()
+    escalated = bool(warnings.get("cross_domain_escalation", False))
+
+    source_summary = payload.get("source_summary") or ()
+    origins = {str(s.get("origin", "")).lower() for s in source_summary if isinstance(s, Mapping)}
+    has_live = "live" in origins or bool(payload.get("is_live"))
+    has_sim = bool(origins & {"simulated", "mock_operational", "demo", "fixture"}) or not has_live
+    if has_live and has_sim:
+        provenance_banner = "LIVE OSINT + SIMULATED OPERATIONAL FEED"
+    elif has_live:
+        provenance_banner = "LIVE OSINT"
+    else:
+        provenance_banner = "SIMULATED OPERATIONAL FEED"
+    st.caption(f"Data Provenance: {provenance_banner}")
+
+    proofs = list(payload.get("triangulation_proofs") or ())
+    corroborated = [p for p in proofs if p.get("is_corroborated", True)]
+
+    if escalated:
+        st.warning(
+            f"Recommended Posture: {posture} — Cross-domain activity detected across 3+ "
+            "intelligence domains. Focus leadership attention on corroborated threats below."
+        )
+    else:
+        st.info(
+            f"Recommended Posture: {posture} — No cross-domain escalation active. "
+            "Continue standard operational monitoring."
+        )
+
+    top_items = (corroborated or proofs)[:3]
+    if not top_items:
+        st.caption("No priority operational threats require commander action right now.")
+    else:
+        for idx, proof in enumerate(top_items, start=1):
+            st.markdown(f"**Priority {idx} — So What?** {build_so_what_summary(proof)}")
+
+    return {
+        "posture": posture,
+        "escalated": escalated,
+        "corroborated_count": len(corroborated),
+        "priority_count": len(top_items),
+    }
+
+
+def render_operational_actions(
+    countermeasures: Sequence[Mapping[str, Any] | Any] | None,
+    *,
+    st_module: Any = None,
+) -> list[str]:
+    """Render recommended actions in plain operational language for commanders."""
+    st = _resolve_st(st_module)
+    st.subheader("Recommended Operational Actions")
+
+    if not countermeasures:
+        st.info("No immediate operational actions required.")
+        return []
+
+    rendered_titles: list[str] = []
+    for card in countermeasures:
+        if isinstance(card, Mapping):
+            title = str(card.get("title", "Operational Action"))
+            priority = str(card.get("priority", "medium")).upper()
+            description = str(card.get("description", ""))
+            steps = [str(s) for s in (card.get("action_steps") or ())]
+        else:
+            title = str(getattr(card, "title", "Operational Action"))
+            priority = str(getattr(card, "priority", "medium")).upper()
+            description = str(getattr(card, "description", ""))
+            steps = [str(s) for s in (getattr(card, "action_steps", ()) or ())]
+
+        rendered_titles.append(title)
+        with st.expander(f"[{priority}] {title}"):
+            if description:
+                st.markdown(description)
+            for step in steps:
+                st.markdown(f"- **Order:** {step}")
+
+    return rendered_titles

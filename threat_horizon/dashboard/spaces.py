@@ -141,6 +141,24 @@ def _render_iw_evidence_section(st: Any, payload: dict[str, Any]) -> None:
     )
 
 
+def _render_commander_brief_section(st: Any, payload: dict[str, Any]) -> None:
+    """Render 30-second Commander Brief when rich widgets are supported."""
+    if not _supports(st, "expander", "warning", "info", "markdown"):
+        return
+    from threat_horizon.dashboard.components.brief_views import render_commander_brief
+
+    render_commander_brief(payload, st_module=st)
+
+
+def _render_operational_actions_section(st: Any, payload: dict[str, Any]) -> None:
+    """Render plain-English operational actions when rich widgets are supported."""
+    if not _supports(st, "expander", "info", "markdown"):
+        return
+    from threat_horizon.dashboard.components.brief_views import render_operational_actions
+
+    render_operational_actions(payload.get("countermeasures") or [], st_module=st)
+
+
 def personal_space(st_module: Any = None, data: dict[str, Any] | None = None) -> SpaceTheme:
     """Render the Personal space layout (FR-33, cyan accent)."""
     st = _resolve_st(st_module)
@@ -250,6 +268,7 @@ def defence_space(st_module: Any = None, data: dict[str, Any] | None = None) -> 
 
     with tab_overview:
         st.subheader("Operational Picture & Map View")
+        _render_commander_brief_section(st, payload)
         st.metric("Imposed Cost Index", payload.get("imposed_cost", "0"))
         _render_executive_signal_section(st, payload)
         _render_triangulation_proofs_section(st, payload)
@@ -274,8 +293,9 @@ def defence_space(st_module: Any = None, data: dict[str, Any] | None = None) -> 
         _render_narratives_section(st, payload)
 
     with tab_actions:
-        st.subheader("Counter-Tactics (ATT&CK / DISARM / D3FEND)")
-        st.caption("Defensive counter-tactics across supported frameworks.")
+        st.subheader("Operational Actions & Defensive Posture")
+        st.caption("Plain-English operational actions prioritised by mission impact.")
+        _render_operational_actions_section(st, payload)
         _render_countermeasures_section(st, payload)
 
     return theme
