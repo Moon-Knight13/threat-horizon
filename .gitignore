@@ -8,6 +8,9 @@ secrets.*
 *.p12
 *.pfx
 
+# Personal relevance profile (local only, never transmitted)
+profile.yaml
+
 # Agent and local tool state
 # Ignore Claude runtime state and machine-local settings, but NOT template
 # assets (.claude/commands/, .claude/settings.json, .claude/settings.json.example).

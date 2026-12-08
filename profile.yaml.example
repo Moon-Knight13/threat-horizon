@@ -1,0 +1,34 @@
+# Personal relevance profile — LOCAL ONLY, never transmitted.
+# Copy to profile.yaml and customise. .gitignore excludes profile.yaml.
+
+# Tech stack for CVE-to-stack matching
+tech_stack:
+  - python
+  - fastapi
+  - postgresql
+  - redis
+  - docker
+  - linux
+  - nginx
+
+# Organisations to track (entity overlap detection)
+organisations:
+  - "Example Corp"
+
+# Sectors of interest
+sectors:
+  - technology
+  - cybersecurity
+  - defence
+
+# Career keywords for job market signal detection
+career_keywords:
+  - "threat intelligence"
+  - "security engineer"
+  - "python developer"
+  - "devops"
+
+# Location for geopolitical relevance
+location:
+  country: GB
+  region: "England"
