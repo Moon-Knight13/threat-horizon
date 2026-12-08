@@ -27,6 +27,7 @@ class TestCloudRunDeployArtifacts:
         assert "EXPOSE 8080" in text
         assert "uvicorn" in text
         assert "threat_horizon.api" in text
+        assert "COPY data/ data/" in text
         assert "USER " in text
 
     def test_dockerfile_dashboard_configures_port_8080_and_streamlit(self) -> None:
@@ -36,6 +37,7 @@ class TestCloudRunDeployArtifacts:
         assert "EXPOSE 8080" in text
         assert "streamlit run" in text
         assert "threat_horizon/dashboard/app.py" in text
+        assert "COPY data/ data/" in text
         assert "USER " in text
 
     def test_cloudbuild_yaml_builds_and_deploys_both_services(self) -> None:
@@ -47,6 +49,13 @@ class TestCloudRunDeployArtifacts:
         assert "run" in text
         assert "deploy" in text
         assert "europe-west2" in text
+        assert "_TAG" in text
+        assert "${SHORT_SHA}" not in text
+        assert "API_URL" in text
+
+    def test_deploy_sh_passes_tag_substitution(self) -> None:
+        text = (GCP_DIR / "deploy.sh").read_text(encoding="utf-8")
+        assert "_TAG=${TAG}" in text
 
     def test_no_static_secrets_in_deploy_configs(self) -> None:
         forbidden = ("BEGIN PRIVATE KEY", "BEGIN RSA PRIVATE KEY", "AIzaSy")

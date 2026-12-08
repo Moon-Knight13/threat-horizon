@@ -3,6 +3,7 @@ substitutions:
   _AR_REPO: threat-horizon
   _API_SERVICE: threat-horizon-api
   _DASHBOARD_SERVICE: threat-horizon-dashboard
+  _TAG: latest
 
 steps:
   - name: gcr.io/cloud-builders/docker
@@ -12,7 +13,7 @@ steps:
       - -f
       - Dockerfile.api
       - -t
-      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/api:${SHORT_SHA}
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/api:${_TAG}
       - .
 
   - name: gcr.io/cloud-builders/docker
@@ -22,20 +23,20 @@ steps:
       - -f
       - Dockerfile.dashboard
       - -t
-      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/dashboard:${SHORT_SHA}
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/dashboard:${_TAG}
       - .
 
   - name: gcr.io/cloud-builders/docker
     id: push-api
     args:
       - push
-      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/api:${SHORT_SHA}
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/api:${_TAG}
 
   - name: gcr.io/cloud-builders/docker
     id: push-dashboard
     args:
       - push
-      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/dashboard:${SHORT_SHA}
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/dashboard:${_TAG}
 
   - name: gcr.io/google.com/cloudsdktool/cloud-sdk
     id: deploy-api
@@ -44,7 +45,7 @@ steps:
       - run
       - deploy
       - ${_API_SERVICE}
-      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/api:${SHORT_SHA}
+      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/api:${_TAG}
       - --region=${_REGION}
       - --platform=managed
       - --port=8080
@@ -54,19 +55,21 @@ steps:
 
   - name: gcr.io/google.com/cloudsdktool/cloud-sdk
     id: deploy-dashboard
-    entrypoint: gcloud
+    entrypoint: bash
     args:
-      - run
-      - deploy
-      - ${_DASHBOARD_SERVICE}
-      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/dashboard:${SHORT_SHA}
-      - --region=${_REGION}
-      - --platform=managed
-      - --port=8080
-      - --allow-unauthenticated
-      - --memory=512Mi
-      - --cpu=1
+      - -c
+      - |
+        API_URL=$$(gcloud run services describe ${_API_SERVICE} --region=${_REGION} --format='value(status.url)')
+        gcloud run deploy ${_DASHBOARD_SERVICE} \
+          --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/dashboard:${_TAG} \
+          --region=${_REGION} \
+          --platform=managed \
+          --port=8080 \
+          --allow-unauthenticated \
+          --memory=512Mi \
+          --cpu=1 \
+          --set-env-vars="API_URL=$$API_URL"
 
 images:
-  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/api:${SHORT_SHA}
-  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/dashboard:${SHORT_SHA}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/api:${_TAG}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/dashboard:${_TAG}

@@ -10,6 +10,7 @@ RUN useradd --create-home --shell /bin/bash appuser
 
 COPY pyproject.toml README.md ./
 COPY threat_horizon/ threat_horizon/
+COPY data/ data/
 
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir .
