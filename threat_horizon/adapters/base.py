@@ -8,7 +8,7 @@ from abc import ABC, abstractmethod
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol, TypeAlias, runtime_checkable
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field
 
 from threat_horizon.models.enums import Domain, SourceGrade
 from threat_horizon.models.event import EventFreshness, UnifiedEvent
@@ -219,6 +219,9 @@ class BaseAdapter(ABC):
             self.last_success = datetime.now(UTC)
             self.consecutive_failures = 0
         else:
-            logger.warning("%s: all %d events dropped during normalisation", self.name, len(raw_events))
+            logger.warning(
+                "%s: all %d events dropped during normalisation",
+                self.name, len(raw_events),
+            )
 
         return published
