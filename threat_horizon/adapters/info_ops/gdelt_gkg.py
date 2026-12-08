@@ -20,7 +20,7 @@ from threat_horizon.models.event import (
     UnifiedEvent,
 )
 
-GDELT_LASTUPDATE_URL = "http://data.gdeltproject.org/gdeltv2/lastupdate.txt"
+GDELT_LASTUPDATE_URL = "https://data.gdeltproject.org/gdeltv2/lastupdate.txt"
 
 _COL_RECORD_ID = 0
 _COL_DATE = 1
