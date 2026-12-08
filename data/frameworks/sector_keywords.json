@@ -1,0 +1,175 @@
+{
+  "aerospace": [
+    "aerospace",
+    "avionics"
+  ],
+  "automotive": [
+    "automotive",
+    "automaker",
+    "automakers"
+  ],
+  "aviation": [
+    "aviation",
+    "airline",
+    "airlines",
+    "airport",
+    "airports"
+  ],
+  "banking": [
+    "banking",
+    "central bank",
+    "commercial bank"
+  ],
+  "cloud": [
+    "cloud",
+    "cloud computing",
+    "cloud infrastructure",
+    "saas"
+  ],
+  "critical_infrastructure": [
+    "critical_infrastructure",
+    "critical infrastructure",
+    "scada",
+    "industrial control"
+  ],
+  "cybersecurity": [
+    "cybersecurity",
+    "cyber security",
+    "infosec"
+  ],
+  "defence": [
+    "defence",
+    "defense",
+    "military",
+    "armed forces"
+  ],
+  "education": [
+    "education",
+    "university",
+    "universities",
+    "school district"
+  ],
+  "energy": [
+    "energy",
+    "power grid",
+    "oil and gas",
+    "electricity grid"
+  ],
+  "finance": [
+    "finance",
+    "financial",
+    "fintech",
+    "capital markets"
+  ],
+  "government": [
+    "government",
+    "public sector",
+    "ministry",
+    "municipal"
+  ],
+  "healthcare": [
+    "healthcare",
+    "health care",
+    "hospital",
+    "hospitals",
+    "medical"
+  ],
+  "insurance": [
+    "insurance",
+    "insurer",
+    "insurers",
+    "reinsurance"
+  ],
+  "legal": [
+    "legal",
+    "law firm",
+    "law firms",
+    "judiciary"
+  ],
+  "logistics": [
+    "logistics",
+    "supply chain",
+    "freight",
+    "warehousing"
+  ],
+  "manufacturing": [
+    "manufacturing",
+    "industrial manufacturing",
+    "factory",
+    "factories"
+  ],
+  "maritime": [
+    "maritime",
+    "shipping",
+    "port authority",
+    "seaport"
+  ],
+  "media": [
+    "media",
+    "broadcasting",
+    "broadcaster",
+    "newsroom"
+  ],
+  "mining": [
+    "mining",
+    "mineral extraction"
+  ],
+  "nuclear": [
+    "nuclear",
+    "nuclear power",
+    "nuclear facility"
+  ],
+  "pharmaceutical": [
+    "pharmaceutical",
+    "pharmaceuticals",
+    "biotech",
+    "biotechnology"
+  ],
+  "rail": [
+    "rail",
+    "railway",
+    "railways",
+    "railroad"
+  ],
+  "retail": [
+    "retail",
+    "retailer",
+    "retailers",
+    "e-commerce",
+    "ecommerce"
+  ],
+  "semiconductor": [
+    "semiconductor",
+    "semiconductors",
+    "chipmaker",
+    "foundry"
+  ],
+  "space": [
+    "space",
+    "satellite",
+    "satellites",
+    "orbital"
+  ],
+  "telecom": [
+    "telecom",
+    "telecoms",
+    "telecommunications",
+    "mobile carrier"
+  ],
+  "transportation": [
+    "transportation",
+    "transit",
+    "public transport"
+  ],
+  "utilities": [
+    "utilities",
+    "public utility",
+    "electric utility"
+  ],
+  "water": [
+    "water",
+    "wastewater",
+    "water treatment",
+    "water utility"
+  ]
+}
