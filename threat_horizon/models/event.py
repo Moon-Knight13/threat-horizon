@@ -77,7 +77,7 @@ class UnifiedEvent(BaseModel):
     domain: Domain
     event_type: str = Field(..., min_length=1)
     title: str = Field(..., min_length=1)
-    summary: str = Field(..., max_length=500)
+    summary: str = Field(..., min_length=1, max_length=500)
     url: str | None = None
     entities: list[Entity] = Field(default_factory=list)
     location: GeoPoint | None = None
