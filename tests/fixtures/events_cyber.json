@@ -1,0 +1,220 @@
+[
+  {
+    "id": "11111111-0001-4000-8000-000000000001",
+    "source": "nvd",
+    "source_grade": "A",
+    "domain": "cyber",
+    "event_type": "CVE",
+    "title": "CVE-2024-1709: ConnectWise ScreenConnect Authentication Bypass",
+    "summary": "Critical authentication bypass vulnerability in ConnectWise ScreenConnect 23.9.7 and prior allows unauthenticated remote code execution on exposed management servers.",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-1709",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-1709", "confidence": 1.0, "source": "nvd"},
+      {"type": "org", "value": "ConnectWise", "confidence": 0.98, "source": "nvd"},
+      {"type": "sector", "value": "healthcare", "confidence": 0.85, "source": "keyword"},
+      {"type": "country", "value": "US", "confidence": 0.9, "source": "nvd"}
+    ],
+    "location": {"lat": 27.9506, "lon": -82.4572, "country_code": "US", "label": "Tampa, US"},
+    "timestamp": "2026-12-07T09:00:00Z",
+    "ingested_at": "2026-12-07T09:15:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T09:15:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-07T09:30:00Z"
+    },
+    "raw_data": {"cve_id": "CVE-2024-1709", "cvss_v31": 10.0, "cwe": "CWE-288"},
+    "frameworks": [
+      {
+        "framework": "ATT&CK",
+        "technique_id": "T1190",
+        "technique_name": "Exploit Public-Facing Application",
+        "tactic": "Initial Access",
+        "confidence": 0.95
+      }
+    ],
+    "metadata": {
+      "external_id": "CVE-2024-1709",
+      "cvss_score": 10.0,
+      "kev_listed": true,
+      "sector": "healthcare"
+    }
+  },
+  {
+    "id": "11111111-0001-4000-8000-000000000002",
+    "source": "cisa_kev",
+    "source_grade": "A",
+    "domain": "cyber",
+    "event_type": "KEV",
+    "title": "CISA Adds CVE-2024-1709 to Known Exploited Vulnerabilities Catalog",
+    "summary": "Active exploitation of ConnectWise ScreenConnect CVE-2024-1709 observed in ransomware campaigns impacting healthcare billing and pharmacy clearinghouse infrastructure.",
+    "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-1709", "confidence": 1.0, "source": "cisa_kev"},
+      {"type": "org", "value": "ConnectWise", "confidence": 1.0, "source": "cisa_kev"},
+      {"type": "sector", "value": "healthcare", "confidence": 0.95, "source": "keyword"},
+      {"type": "malware", "value": "ALPHV", "confidence": 0.9, "source": "cisa_kev"}
+    ],
+    "location": {"lat": 38.8816, "lon": -77.0910, "country_code": "US", "label": "Arlington, US"},
+    "timestamp": "2026-12-07T11:30:00Z",
+    "ingested_at": "2026-12-07T11:35:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T11:35:00Z",
+      "source_lag": "PT5M",
+      "status": "live",
+      "next_poll": "2026-12-07T11:40:00Z"
+    },
+    "raw_data": {
+      "cveID": "CVE-2024-1709",
+      "vendorProject": "ConnectWise",
+      "product": "ScreenConnect",
+      "knownRansomwareCampaignUse": "Known"
+    },
+    "frameworks": [
+      {
+        "framework": "ATT&CK",
+        "technique_id": "T1190",
+        "technique_name": "Exploit Public-Facing Application",
+        "tactic": "Initial Access",
+        "confidence": 1.0
+      },
+      {
+        "framework": "ATT&CK",
+        "technique_id": "T1486",
+        "technique_name": "Data Encrypted for Impact",
+        "tactic": "Impact",
+        "confidence": 0.9
+      }
+    ],
+    "metadata": {
+      "external_id": "KEV-CVE-2024-1709",
+      "cvss_score": 10.0,
+      "kev_listed": true,
+      "sector": "healthcare"
+    }
+  },
+  {
+    "id": "11111111-0001-4000-8000-000000000003",
+    "source": "nvd",
+    "source_grade": "A",
+    "domain": "cyber",
+    "event_type": "CVE",
+    "title": "CVE-2024-3400: Palo Alto Networks PAN-OS GlobalProtect Command Injection",
+    "summary": "Unauthenticated command injection vulnerability in Palo Alto Networks PAN-OS GlobalProtect gateway enables root arbitrary code execution on perimeter firewalls.",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-3400",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-3400", "confidence": 1.0, "source": "nvd"},
+      {"type": "org", "value": "Palo Alto Networks", "confidence": 0.99, "source": "nvd"},
+      {"type": "sector", "value": "energy", "confidence": 0.85, "source": "keyword"},
+      {"type": "sector", "value": "cybersecurity", "confidence": 0.95, "source": "keyword"}
+    ],
+    "location": {"lat": 37.3861, "lon": -122.0839, "country_code": "US", "label": "Santa Clara, US"},
+    "timestamp": "2026-12-07T14:00:00Z",
+    "ingested_at": "2026-12-07T14:15:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T14:15:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-07T14:30:00Z"
+    },
+    "raw_data": {"cve_id": "CVE-2024-3400", "cvss_v31": 10.0, "cwe": "CWE-77"},
+    "frameworks": [
+      {
+        "framework": "ATT&CK",
+        "technique_id": "T1059",
+        "technique_name": "Command and Scripting Interpreter",
+        "tactic": "Execution",
+        "confidence": 0.95
+      }
+    ],
+    "metadata": {
+      "external_id": "CVE-2024-3400",
+      "cvss_score": 10.0,
+      "kev_listed": true,
+      "sector": "energy"
+    }
+  },
+  {
+    "id": "11111111-0001-4000-8000-000000000004",
+    "source": "nvd",
+    "source_grade": "A",
+    "domain": "cyber",
+    "event_type": "CVE",
+    "title": "CVE-2024-10979: PostgreSQL PL/Perl Environment Variable Manipulation",
+    "summary": "Incorrect environment variable control in PostgreSQL PL/Perl allows unprivileged database roles to execute arbitrary code as the operating system database service account.",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-10979",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-10979", "confidence": 1.0, "source": "nvd"},
+      {"type": "technology", "value": "postgresql", "confidence": 1.0, "source": "nvd"},
+      {"type": "technology", "value": "linux", "confidence": 0.9, "source": "keyword"},
+      {"type": "sector", "value": "technology", "confidence": 0.9, "source": "keyword"}
+    ],
+    "location": null,
+    "timestamp": "2026-12-07T16:20:00Z",
+    "ingested_at": "2026-12-07T16:35:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T16:35:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-07T16:50:00Z"
+    },
+    "raw_data": {"cve_id": "CVE-2024-10979", "cvss_v31": 8.8, "cwe": "CWE-15"},
+    "frameworks": [
+      {
+        "framework": "ATT&CK",
+        "technique_id": "T1068",
+        "technique_name": "Exploitation for Privilege Escalation",
+        "tactic": "Privilege Escalation",
+        "confidence": 0.9
+      }
+    ],
+    "metadata": {
+      "external_id": "CVE-2024-10979",
+      "cvss_score": 8.8,
+      "kev_listed": false,
+      "sector": "technology"
+    }
+  },
+  {
+    "id": "11111111-0001-4000-8000-000000000005",
+    "source": "cisa_kev",
+    "source_grade": "A",
+    "domain": "cyber",
+    "event_type": "KEV",
+    "title": "CVE-2024-21626: Linux runc File Descriptor Leak Container Escape",
+    "summary": "Working directory file descriptor leak in runc allows container escape to host root filesystem across Docker and Proxmox LXC/containerised Linux workloads.",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21626",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-21626", "confidence": 1.0, "source": "cisa_kev"},
+      {"type": "technology", "value": "docker", "confidence": 0.98, "source": "cisa_kev"},
+      {"type": "technology", "value": "proxmox", "confidence": 0.85, "source": "keyword"},
+      {"type": "technology", "value": "linux", "confidence": 0.95, "source": "cisa_kev"},
+      {"type": "sector", "value": "technology", "confidence": 0.9, "source": "keyword"}
+    ],
+    "location": null,
+    "timestamp": "2026-12-07T18:00:00Z",
+    "ingested_at": "2026-12-07T18:05:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T18:05:00Z",
+      "source_lag": "PT5M",
+      "status": "live",
+      "next_poll": "2026-12-07T18:10:00Z"
+    },
+    "raw_data": {"cveID": "CVE-2024-21626", "vendorProject": "Linux Foundation", "product": "runc"},
+    "frameworks": [
+      {
+        "framework": "ATT&CK",
+        "technique_id": "T1611",
+        "technique_name": "Escape to Host",
+        "tactic": "Privilege Escalation",
+        "confidence": 0.95
+      }
+    ],
+    "metadata": {
+      "external_id": "KEV-CVE-2024-21626",
+      "cvss_score": 8.6,
+      "kev_listed": true,
+      "sector": "technology"
+    }
+  }
+]

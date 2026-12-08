@@ -1,0 +1,157 @@
+[
+  {
+    "id": "66666666-0006-4000-8000-000000000001",
+    "source": "cert_cisa",
+    "source_grade": "A",
+    "domain": "government",
+    "event_type": "advisory",
+    "title": "CISA Advisory AA24-060A: ALPHV BlackCat Affiliates Targeting Healthcare via CVE-2024-1709",
+    "summary": "Joint US government cybersecurity advisory detailing ALPHV ransomware exploitation of ConnectWise ScreenConnect CVE-2024-1709 against healthcare organisations.",
+    "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-060a",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-1709", "confidence": 1.0, "source": "cert_cisa"},
+      {"type": "org", "value": "ConnectWise", "confidence": 1.0, "source": "cert_cisa"},
+      {"type": "sector", "value": "healthcare", "confidence": 1.0, "source": "cert_cisa"},
+      {"type": "malware", "value": "ALPHV", "confidence": 1.0, "source": "cert_cisa"},
+      {"type": "country", "value": "US", "confidence": 1.0, "source": "cert_cisa"}
+    ],
+    "location": {"lat": 38.8816, "lon": -77.0910, "country_code": "US", "label": "Arlington, US"},
+    "timestamp": "2026-12-07T12:00:00Z",
+    "ingested_at": "2026-12-07T12:05:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T12:05:00Z",
+      "source_lag": "PT5M",
+      "status": "live",
+      "next_poll": "2026-12-07T12:10:00Z"
+    },
+    "raw_data": {"advisory_id": "AA24-060A", "cert_country": "US"},
+    "frameworks": [
+      {
+        "framework": "ATT&CK",
+        "technique_id": "T1190",
+        "technique_name": "Exploit Public-Facing Application",
+        "tactic": "Initial Access",
+        "confidence": 1.0
+      }
+    ],
+    "metadata": {
+      "external_id": "AA24-060A",
+      "country_code": "US",
+      "kev_listed": true,
+      "sector": "healthcare",
+      "tags": {"cert": "CISA"}
+    }
+  },
+  {
+    "id": "66666666-0006-4000-8000-000000000002",
+    "source": "cert_ncsc",
+    "source_grade": "A",
+    "domain": "government",
+    "event_type": "advisory",
+    "title": "UK NCSC Alert: Active Exploitation of Palo Alto Networks PAN-OS CVE-2024-3400",
+    "summary": "UK National Cyber Security Centre alert advising energy, defence, and telecom operators to apply hotfixes and hunt for indicators tied to CVE-2024-3400.",
+    "url": "https://www.ncsc.gov.uk/news/palo-alto-pan-os-cve-2024-3400-alert",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-3400", "confidence": 1.0, "source": "cert_ncsc"},
+      {"type": "org", "value": "Palo Alto Networks", "confidence": 1.0, "source": "cert_ncsc"},
+      {"type": "sector", "value": "energy", "confidence": 0.95, "source": "cert_ncsc"},
+      {"type": "sector", "value": "defence", "confidence": 0.95, "source": "cert_ncsc"},
+      {"type": "country", "value": "GB", "confidence": 1.0, "source": "cert_ncsc"},
+      {"type": "country", "value": "UA", "confidence": 0.85, "source": "keyword"}
+    ],
+    "location": {"lat": 51.4975, "lon": -0.1357, "country_code": "GB", "label": "London, GB"},
+    "timestamp": "2026-12-07T16:45:00Z",
+    "ingested_at": "2026-12-07T16:50:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T16:50:00Z",
+      "source_lag": "PT5M",
+      "status": "live",
+      "next_poll": "2026-12-07T16:55:00Z"
+    },
+    "raw_data": {"advisory_id": "NCSC-2026-041", "cert_country": "GB"},
+    "frameworks": [
+      {
+        "framework": "ATT&CK",
+        "technique_id": "T1059",
+        "technique_name": "Command and Scripting Interpreter",
+        "tactic": "Execution",
+        "confidence": 1.0
+      }
+    ],
+    "metadata": {
+      "external_id": "NCSC-2026-041",
+      "country_code": "GB",
+      "kev_listed": true,
+      "sector": "energy",
+      "tags": {"cert": "NCSC"}
+    }
+  },
+  {
+    "id": "66666666-0006-4000-8000-000000000003",
+    "source": "cert_bsi",
+    "source_grade": "A",
+    "domain": "government",
+    "event_type": "advisory",
+    "title": "BSI Security Advisory: PostgreSQL CVE-2024-10979 and Container Runtime Isolation",
+    "summary": "German Federal Office for Information Security bulletin recommending immediate PostgreSQL updates for CVE-2024-10979 and runc patches for CVE-2024-21626.",
+    "url": "https://wid.cert-bund.de/portal/wid/securityadvisory",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-10979", "confidence": 1.0, "source": "cert_bsi"},
+      {"type": "cve", "value": "CVE-2024-21626", "confidence": 1.0, "source": "cert_bsi"},
+      {"type": "technology", "value": "postgresql", "confidence": 1.0, "source": "cert_bsi"},
+      {"type": "technology", "value": "docker", "confidence": 0.95, "source": "cert_bsi"},
+      {"type": "country", "value": "DE", "confidence": 1.0, "source": "cert_bsi"}
+    ],
+    "location": {"lat": 50.7374, "lon": 7.0982, "country_code": "DE", "label": "Bonn, DE"},
+    "timestamp": "2026-12-08T08:10:00Z",
+    "ingested_at": "2026-12-08T08:15:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-08T08:15:00Z",
+      "source_lag": "PT5M",
+      "status": "live",
+      "next_poll": "2026-12-08T08:20:00Z"
+    },
+    "raw_data": {"advisory_id": "BSI-WID-2026-1190", "cert_country": "DE"},
+    "frameworks": [],
+    "metadata": {
+      "external_id": "BSI-WID-2026-1190",
+      "country_code": "DE",
+      "sector": "technology",
+      "tags": {"cert": "BSI"}
+    }
+  },
+  {
+    "id": "66666666-0006-4000-8000-000000000004",
+    "source": "cert_anssi",
+    "source_grade": "A",
+    "domain": "government",
+    "event_type": "advisory",
+    "title": "ANSSI CERT-FR Alert: Critical Command Injection in Palo Alto PAN-OS (CVE-2024-3400)",
+    "summary": "CERT-FR security alert instructing critical telecommunications and energy operators to remediate CVE-2024-3400 and audit GlobalProtect gateway configurations.",
+    "url": "https://www.cert.ssi.gouv.fr/alerte/CERTFR-2026-ALE-008/",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-3400", "confidence": 1.0, "source": "cert_anssi"},
+      {"type": "org", "value": "Palo Alto Networks", "confidence": 1.0, "source": "cert_anssi"},
+      {"type": "sector", "value": "telecommunications", "confidence": 0.95, "source": "cert_anssi"},
+      {"type": "country", "value": "FR", "confidence": 1.0, "source": "cert_anssi"}
+    ],
+    "location": {"lat": 48.8566, "lon": 2.3522, "country_code": "FR", "label": "Paris, FR"},
+    "timestamp": "2026-12-08T09:20:00Z",
+    "ingested_at": "2026-12-08T09:25:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-08T09:25:00Z",
+      "source_lag": "PT5M",
+      "status": "live",
+      "next_poll": "2026-12-08T09:30:00Z"
+    },
+    "raw_data": {"advisory_id": "CERTFR-2026-ALE-008", "cert_country": "FR"},
+    "frameworks": [],
+    "metadata": {
+      "external_id": "CERTFR-2026-ALE-008",
+      "country_code": "FR",
+      "kev_listed": true,
+      "sector": "telecommunications",
+      "tags": {"cert": "ANSSI"}
+    }
+  }
+]

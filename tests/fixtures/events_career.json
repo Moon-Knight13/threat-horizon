@@ -1,0 +1,148 @@
+[
+  {
+    "id": "55555555-0005-4000-8000-000000000001",
+    "source": "arbeitnow",
+    "source_grade": "B",
+    "domain": "career",
+    "event_type": "job_posting",
+    "title": "Senior Incident Response Engineer — Healthcare SOC",
+    "summary": "Aggregated job posting seeking ransomware incident response and threat intelligence skills for hospital and clinical network defence operations.",
+    "url": "https://www.arbeitnow.com/jobs/senior-incident-response-engineer-healthcare",
+    "entities": [
+      {"type": "sector", "value": "healthcare", "confidence": 0.95, "source": "arbeitnow"},
+      {"type": "org", "value": "MedShield Health Systems", "confidence": 0.9, "source": "arbeitnow"},
+      {"type": "technology", "value": "python", "confidence": 0.9, "source": "arbeitnow"},
+      {"type": "technology", "value": "linux", "confidence": 0.85, "source": "arbeitnow"}
+    ],
+    "location": {"lat": 51.5072, "lon": -0.1276, "country_code": "GB", "label": "London, GB"},
+    "timestamp": "2026-12-07T14:30:00Z",
+    "ingested_at": "2026-12-07T14:45:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T14:45:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-07T15:45:00Z"
+    },
+    "raw_data": {
+      "slug": "senior-incident-response-engineer-healthcare",
+      "remote": true,
+      "tags": ["incident response", "threat intelligence", "python", "linux"]
+    },
+    "frameworks": [],
+    "metadata": {
+      "external_id": "arb-ir-health-001",
+      "skills": ["incident response", "threat intelligence", "python", "linux"],
+      "sector": "healthcare",
+      "company": "MedShield Health Systems",
+      "role": "Senior Incident Response Engineer"
+    }
+  },
+  {
+    "id": "55555555-0005-4000-8000-000000000002",
+    "source": "hn_whos_hiring",
+    "source_grade": "C",
+    "domain": "career",
+    "event_type": "job_posting",
+    "title": "Threat Intelligence & Detection Platform Engineer (Python / FastAPI)",
+    "summary": "Monthly hiring thread listing for multi-source cyber threat intelligence pipeline engineering using Python, FastAPI, PostgreSQL, and MITRE ATT&CK.",
+    "url": "https://news.ycombinator.com/item?id=42300001",
+    "entities": [
+      {"type": "sector", "value": "cybersecurity", "confidence": 0.95, "source": "keyword"},
+      {"type": "org", "value": "Aegis Cyber Defence", "confidence": 0.9, "source": "hn_whos_hiring"},
+      {"type": "technology", "value": "python", "confidence": 1.0, "source": "keyword"},
+      {"type": "technology", "value": "fastapi", "confidence": 1.0, "source": "keyword"},
+      {"type": "technology", "value": "postgresql", "confidence": 0.95, "source": "keyword"}
+    ],
+    "location": {"lat": 51.5072, "lon": -0.1276, "country_code": "GB", "label": "London, GB"},
+    "timestamp": "2026-12-07T16:00:00Z",
+    "ingested_at": "2026-12-07T16:30:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T16:30:00Z",
+      "source_lag": "PT30M",
+      "status": "live",
+      "next_poll": "2026-12-08T16:30:00Z"
+    },
+    "raw_data": {"thread_month": "2026-12", "item_id": 42300112},
+    "frameworks": [],
+    "metadata": {
+      "external_id": "hn-hire-42300112",
+      "skills": ["threat intelligence", "security engineer", "python", "fastapi", "postgresql"],
+      "sector": "cybersecurity",
+      "company": "Aegis Cyber Defence",
+      "role": "Threat Intelligence Engineer"
+    }
+  },
+  {
+    "id": "55555555-0005-4000-8000-000000000003",
+    "source": "arbeitnow",
+    "source_grade": "B",
+    "domain": "career",
+    "event_type": "job_posting",
+    "title": "Platform Security & DevOps Engineer — Critical Maritime Systems",
+    "summary": "Aggregated job posting for container runtime hardening, Docker and Linux infrastructure security, and PostgreSQL telemetry pipelines in the defence sector.",
+    "url": "https://www.arbeitnow.com/jobs/platform-security-devops-defence",
+    "entities": [
+      {"type": "sector", "value": "defence", "confidence": 0.95, "source": "arbeitnow"},
+      {"type": "org", "value": "NorthSea Maritime Systems", "confidence": 0.9, "source": "arbeitnow"},
+      {"type": "technology", "value": "docker", "confidence": 0.95, "source": "arbeitnow"},
+      {"type": "technology", "value": "linux", "confidence": 0.95, "source": "arbeitnow"},
+      {"type": "technology", "value": "postgresql", "confidence": 0.9, "source": "arbeitnow"},
+      {"type": "country", "value": "GB", "confidence": 0.9, "source": "arbeitnow"}
+    ],
+    "location": {"lat": 50.8058, "lon": -1.0872, "country_code": "GB", "label": "Portsmouth, GB"},
+    "timestamp": "2026-12-08T08:30:00Z",
+    "ingested_at": "2026-12-08T08:45:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-08T08:45:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-08T09:45:00Z"
+    },
+    "raw_data": {
+      "slug": "platform-security-devops-defence",
+      "remote": false,
+      "tags": ["devops", "security engineer", "docker", "linux", "postgresql"]
+    },
+    "frameworks": [],
+    "metadata": {
+      "external_id": "arb-sec-def-003",
+      "skills": ["devops", "security engineer", "docker", "linux", "postgresql"],
+      "sector": "defence",
+      "company": "NorthSea Maritime Systems",
+      "role": "Platform Security Engineer"
+    }
+  },
+  {
+    "id": "55555555-0005-4000-8000-000000000004",
+    "source": "hn_whos_hiring",
+    "source_grade": "C",
+    "domain": "career",
+    "event_type": "job_posting",
+    "title": "OT Grid Security Engineer — European Energy Interconnectors",
+    "summary": "Hiring listing for operational technology security monitoring and perimeter firewall defence across European electrical transmission operators.",
+    "url": "https://news.ycombinator.com/item?id=42300250",
+    "entities": [
+      {"type": "sector", "value": "energy", "confidence": 0.95, "source": "keyword"},
+      {"type": "org", "value": "GridGuard Analytics", "confidence": 0.9, "source": "hn_whos_hiring"},
+      {"type": "technology", "value": "python", "confidence": 0.9, "source": "keyword"}
+    ],
+    "location": {"lat": 52.3676, "lon": 4.9041, "country_code": "NL", "label": "Amsterdam, NL"},
+    "timestamp": "2026-12-08T10:00:00Z",
+    "ingested_at": "2026-12-08T10:30:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-08T10:30:00Z",
+      "source_lag": "PT30M",
+      "status": "live",
+      "next_poll": "2026-12-09T10:30:00Z"
+    },
+    "raw_data": {"thread_month": "2026-12", "item_id": 42300250},
+    "frameworks": [],
+    "metadata": {
+      "external_id": "hn-hire-42300250",
+      "skills": ["security engineer", "incident response", "python", "ot security"],
+      "sector": "energy",
+      "company": "GridGuard Analytics",
+      "role": "OT Grid Security Engineer"
+    }
+  }
+]
