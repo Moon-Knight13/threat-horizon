@@ -61,3 +61,11 @@ repos:
         language: script
         files: ^(\.devcontainer/|\.claude/settings\.json$|\.claude/hooks/|\.claude/agents/|\.github/workflows/|scripts/(route-model|delegate-local|suggest-route)\.sh$|\.semgrep\.yml$|\.gitleaks\.toml$|template\.conf$)
         pass_filenames: false
+
+      - id: docs-drift
+        name: Check documentation may need updating
+        entry: scripts/check-docs-drift.sh
+        language: script
+        files: ^(threat_horizon|src|tests)/|^pyproject\.toml$|^(docker|deploy|Dockerfile|compose)
+        pass_filenames: false
+        verbose: true
