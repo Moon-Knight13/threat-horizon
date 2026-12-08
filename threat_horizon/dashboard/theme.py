@@ -1,0 +1,104 @@
+"""Theme definitions and space resolution for the Threat Horizon dashboard (Story 7.1)."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from enum import StrEnum
+
+
+class SpaceName(StrEnum):
+    """Supported dashboard perspectives."""
+
+    PERSONAL = "personal"
+    BUSINESS = "business"
+    DEFENCE = "defence"
+
+
+DEFAULT_SPACE = SpaceName.PERSONAL
+
+
+@dataclass(frozen=True)
+class SpaceTheme:
+    """Visual and semantic configuration for a dashboard space."""
+
+    space: SpaceName
+    label: str
+    accent_name: str
+    accent_hex: str
+    value_metric: str
+    cluster_ranking: str
+    pages: tuple[str, ...] = ("Overview", "Clusters", "I&W", "Detail", "Actions")
+
+
+SPACE_THEMES: dict[SpaceName, SpaceTheme] = {
+    SpaceName.PERSONAL: SpaceTheme(
+        space=SpaceName.PERSONAL,
+        label="Personal",
+        accent_name="cyan",
+        accent_hex="#06B6D4",
+        value_metric="Opportunity + personal risk",
+        cluster_ranking="Personal relevance score (profile match)",
+    ),
+    SpaceName.BUSINESS: SpaceTheme(
+        space=SpaceName.BUSINESS,
+        label="Business",
+        accent_name="purple",
+        accent_hex="#9333EA",
+        value_metric="GBP £ financial impact",
+        cluster_ranking="Financial exposure (£ estimate)",
+    ),
+    SpaceName.DEFENCE: SpaceTheme(
+        space=SpaceName.DEFENCE,
+        label="Defence",
+        accent_name="red",
+        accent_hex="#EF4444",
+        value_metric="Imposed cost on adversary",
+        cluster_ranking="Strategic risk + attribution confidence",
+    ),
+}
+
+
+def resolve_space(raw_space: str | Sequence[str] | None) -> SpaceName:
+    """Normalise a query parameter value into a valid SpaceName, defaulting to personal."""
+    if raw_space is None:
+        return DEFAULT_SPACE
+
+    if isinstance(raw_space, Sequence) and not isinstance(raw_space, str):
+        candidate = raw_space[0] if raw_space else None
+    else:
+        candidate = raw_space
+    if not isinstance(candidate, str):
+        return DEFAULT_SPACE
+
+    normalised = candidate.strip().lower()
+    if not normalised:
+        return DEFAULT_SPACE
+
+    try:
+        return SpaceName(normalised)
+    except ValueError:
+        return DEFAULT_SPACE
+
+
+def get_theme(space: SpaceName | str | None = None) -> SpaceTheme:
+    """Return the SpaceTheme for a given space name (defaulting to Personal)."""
+    resolved = space if isinstance(space, SpaceName) else resolve_space(space)
+    return SPACE_THEMES[resolved]
+
+
+def render_theme_css(theme: SpaceTheme) -> str:
+    """Return CSS style block applying the active space's accent colour."""
+    return (
+        "<style>\n"
+        f"/* Threat Horizon space: {theme.space.value} ({theme.accent_name}) */\n"
+        ":root {\n"
+        f"  --th-accent: {theme.accent_hex};\n"
+        "}\n"
+        ".th-space-banner {\n"
+        f"  border-left: 4px solid {theme.accent_hex};\n"
+        "  padding: 0.5rem 1rem;\n"
+        "  margin-bottom: 1rem;\n"
+        "}\n"
+        "</style>"
+    )
