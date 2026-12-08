@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import os
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import httpx
@@ -174,6 +174,147 @@ def _normalize_api_warnings(
     }
 
 
+def _build_triangulation_proofs(
+    clusters: Sequence[ThreatCluster],
+    events: Sequence[UnifiedEvent],
+    *,
+    limit: int = 10,
+) -> list[dict[str, Any]]:
+    """Build triangulation proof cards prioritizing corroborated multi-source/domain clusters."""
+    events_by_id = {ev.id: ev for ev in events}
+    proofs: list[dict[str, Any]] = []
+
+    for cluster in clusters:
+        cluster_events = [events_by_id[eid] for eid in cluster.events if eid in events_by_id]
+        pills_map: dict[tuple[str, str, str], dict[str, Any]] = {}
+        entity_event_counts: Counter[str] = Counter()
+
+        for ev in cluster_events:
+            pill_key = (ev.domain.value, ev.source, ev.source_grade.value)
+            pill = pills_map.get(pill_key)
+            if pill is None:
+                pill = {
+                    "domain": ev.domain.value,
+                    "source": ev.source,
+                    "grade": ev.source_grade.value,
+                    "count": 0,
+                    "urls": [],
+                }
+                pills_map[pill_key] = pill
+            pill["count"] = int(pill["count"]) + 1
+            if ev.url and ev.url not in pill["urls"] and len(pill["urls"]) < 3:
+                pill["urls"].append(ev.url)
+            for ent in {e.value for e in ev.entities}:
+                entity_event_counts[ent] += 1
+
+        shared_entities = [ent for ent, cnt in entity_event_counts.most_common() if cnt >= 2]
+        if not shared_entities:
+            shared_entities = [e.value for e in cluster.entities[:5]]
+
+        unique_sources = {ev.source for ev in cluster_events}
+        unique_domains = {ev.domain for ev in cluster_events} or set(cluster.domains)
+        is_corroborated = len(unique_sources) >= 2 or len(unique_domains) >= 2
+        title_parts = shared_entities[:3] or [e.value for e in cluster.entities[:3]]
+        title = ", ".join(title_parts) if title_parts else f"Cluster {cluster.id}"
+
+        proofs.append(
+            {
+                "cluster_id": cluster.id,
+                "title": title,
+                "confidence_pct": round(cluster.triangulation.confidence * 100),
+                "breakdown": {
+                    "independence": round(cluster.triangulation.source_independence, 3),
+                    "domain_spread": round(cluster.triangulation.domain_spread, 3),
+                    "temporal": round(cluster.triangulation.temporal_coherence, 3),
+                    "contradiction": round(cluster.triangulation.contradiction_bonus, 3),
+                },
+                "domain_grade_pills": list(pills_map.values()),
+                "shared_entities": shared_entities,
+                "contradiction_flag": cluster.triangulation.contradiction_bonus > 0.0,
+                "analyst_review": cluster.triangulation.analyst_review,
+                "is_corroborated": is_corroborated,
+            }
+        )
+
+    proofs.sort(
+        key=lambda p: (
+            bool(p["is_corroborated"]),
+            int(str(p["confidence_pct"])),
+            len(p["domain_grade_pills"]),
+        ),
+        reverse=True,
+    )
+    return proofs[:limit]
+
+
+def _build_noise_reduction(
+    events: Sequence[UnifiedEvent],
+    proofs: Sequence[Mapping[str, Any]] | Sequence[dict[str, Any]],
+    total_clusters: int,
+) -> dict[str, int]:
+    """Summarize raw events -> total clusters -> corroborated clusters."""
+    corroborated = sum(1 for p in proofs if p.get("is_corroborated"))
+    return {
+        "raw_events": len(events),
+        "total_clusters": total_clusters,
+        "corroborated_clusters": corroborated,
+    }
+
+
+def _build_iw_evidence(
+    clusters: Sequence[ThreatCluster],
+    events: Sequence[UnifiedEvent],
+    warnings: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Build firing Grabo I&W indicator evidence list tied to clusters and source URLs."""
+    events_by_id = {ev.id: ev for ev in events}
+    by_indicator: dict[str, dict[str, Any]] = {}
+
+    for cluster in clusters:
+        for warning in cluster.warnings:
+            if warning.status != "firing":
+                continue
+            entry = by_indicator.get(warning.indicator_id)
+            if entry is None:
+                entry = {
+                    "id": warning.indicator_id,
+                    "domain": warning.domain,
+                    "description": warning.description,
+                    "weight": warning.weight,
+                    "status": warning.status,
+                    "evidence_cluster_ids": [],
+                    "evidence_urls": [],
+                }
+                by_indicator[warning.indicator_id] = entry
+            if cluster.id not in entry["evidence_cluster_ids"]:
+                entry["evidence_cluster_ids"].append(cluster.id)
+            for eid in warning.evidence_event_ids:
+                ev = events_by_id.get(eid)
+                if (
+                    ev is not None
+                    and ev.url
+                    and ev.url not in entry["evidence_urls"]
+                    and len(entry["evidence_urls"]) < 5
+                ):
+                    entry["evidence_urls"].append(ev.url)
+
+    if not by_indicator and warnings.get("firing_indicator_ids"):
+        for ind_id in warnings["firing_indicator_ids"]:
+            by_indicator[str(ind_id)] = {
+                "id": str(ind_id),
+                "domain": "unknown",
+                "description": f"Grabo I&W indicator {ind_id}",
+                "weight": 0.0,
+                "status": "firing",
+                "evidence_cluster_ids": [],
+                "evidence_urls": [],
+            }
+
+    evidence = list(by_indicator.values())
+    evidence.sort(key=lambda item: (-float(str(item["weight"])), str(item["id"])))
+    return evidence
+
+
 def _build_dashboard_payload(
     *,
     events: list[UnifiedEvent],
@@ -186,6 +327,9 @@ def _build_dashboard_payload(
     countermeasures: list[CountermeasureCard] = _collect_countermeasures(clusters, events)
     source_summary = _build_source_summary(events, is_live=is_live)
     timeline = _build_timeline(events)
+    all_proofs = _build_triangulation_proofs(clusters, events, limit=len(clusters) or 10)
+    noise_reduction = _build_noise_reduction(events, all_proofs, len(clusters))
+    iw_evidence = _build_iw_evidence(clusters, events, warnings)
 
     return {
         "events": events,
@@ -206,6 +350,9 @@ def _build_dashboard_payload(
         "narratives": narratives,
         "countermeasures": countermeasures,
         "timeline": timeline,
+        "triangulation_proofs": all_proofs[:10],
+        "noise_reduction": noise_reduction,
+        "iw_evidence": iw_evidence,
     }
 
 
