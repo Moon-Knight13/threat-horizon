@@ -1,0 +1,169 @@
+[
+  {
+    "id": "33333333-0003-4000-8000-000000000001",
+    "source": "gdelt_gkg",
+    "source_grade": "B",
+    "domain": "info_ops",
+    "event_type": "gkg_narrative",
+    "title": "Media Theme Surge on Healthcare Claims Outage Linked to ALPHV Ransomware",
+    "summary": "GDELT GKG theme cluster tracking negative-tone coverage across US healthcare networks following ConnectWise CVE-2024-1709 exploitation and ALPHV extortion claims.",
+    "url": "https://www.aha.org/cybersecurity/ransomware-advisory-summary",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-1709", "confidence": 0.95, "source": "keyword"},
+      {"type": "org", "value": "ConnectWise", "confidence": 0.9, "source": "keyword"},
+      {"type": "sector", "value": "healthcare", "confidence": 0.95, "source": "gdelt_gkg"},
+      {"type": "malware", "value": "ALPHV", "confidence": 0.9, "source": "keyword"},
+      {"type": "country", "value": "US", "confidence": 0.9, "source": "gdelt_gkg"}
+    ],
+    "location": {"lat": 38.9072, "lon": -77.0369, "country_code": "US", "label": "Washington, US"},
+    "timestamp": "2026-12-07T13:00:00Z",
+    "ingested_at": "2026-12-07T13:15:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T13:15:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-07T13:30:00Z"
+    },
+    "raw_data": {
+      "GKGRECORDID": "20261207130000-101",
+      "V2Themes": "CYBER_ATTACK;WB_1406_HEALTHCARE;RANSOMWARE",
+      "V2Tone": -6.4
+    },
+    "frameworks": [
+      {
+        "framework": "DISARM",
+        "technique_id": "T0081",
+        "technique_name": "Amplify Existing Narrative",
+        "tactic": "Maximize Exposure",
+        "confidence": 0.75
+      }
+    ],
+    "metadata": {
+      "external_id": "20261207130000-101",
+      "themes": ["CYBER_ATTACK", "WB_1406_HEALTHCARE", "RANSOMWARE"],
+      "tone": -6.4,
+      "country_code": "US",
+      "sector": "healthcare"
+    }
+  },
+  {
+    "id": "33333333-0003-4000-8000-000000000002",
+    "source": "gdelt_gkg",
+    "source_grade": "B",
+    "domain": "info_ops",
+    "event_type": "gkg_narrative",
+    "title": "Coordinated Amplification Claims Total Eastern European Grid Blackout",
+    "summary": "GDELT GKG record capturing high-velocity negative-tone narratives alleging cascading collapse of Ukrainian energy interconnectors with European grid operators.",
+    "url": "https://euvsdisinfo.eu/disinformation-cases/energy-grid-narratives/",
+    "entities": [
+      {"type": "country", "value": "UA", "confidence": 0.98, "source": "gdelt_gkg"},
+      {"type": "sector", "value": "energy", "confidence": 0.95, "source": "gdelt_gkg"},
+      {"type": "org", "value": "ENTSO-E", "confidence": 0.85, "source": "keyword"}
+    ],
+    "location": {"lat": 50.4501, "lon": 30.5234, "country_code": "UA", "label": "Kyiv, UA"},
+    "timestamp": "2026-12-07T18:10:00Z",
+    "ingested_at": "2026-12-07T18:25:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T18:25:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-07T18:40:00Z"
+    },
+    "raw_data": {
+      "GKGRECORDID": "20261207181000-202",
+      "V2Themes": "DISINFORMATION;ENERGY_INFRASTRUCTURE;CYBER_ATTACK",
+      "V2Tone": -7.8
+    },
+    "frameworks": [
+      {
+        "framework": "DISARM",
+        "technique_id": "T0023",
+        "technique_name": "Distort Facts",
+        "tactic": "Develop Narratives",
+        "confidence": 0.85
+      }
+    ],
+    "metadata": {
+      "external_id": "20261207181000-202",
+      "themes": ["DISINFORMATION", "ENERGY_INFRASTRUCTURE", "CYBER_ATTACK"],
+      "tone": -7.8,
+      "country_code": "UA",
+      "sector": "energy"
+    }
+  },
+  {
+    "id": "33333333-0003-4000-8000-000000000003",
+    "source": "gdelt_gkg",
+    "source_grade": "B",
+    "domain": "info_ops",
+    "event_type": "gkg_narrative",
+    "title": "Grid Operators Report Stable Synchronised Frequency Across ENTSO-E Interconnectors",
+    "summary": "GDELT GKG positive-tone institutional reporting confirming cross-border ENTSO-E electricity Balancing reserves remain operational across Ukraine border links.",
+    "url": "https://www.entsoe.eu/news/continental-europe-frequency-status/",
+    "entities": [
+      {"type": "country", "value": "UA", "confidence": 0.95, "source": "gdelt_gkg"},
+      {"type": "sector", "value": "energy", "confidence": 0.95, "source": "gdelt_gkg"},
+      {"type": "org", "value": "ENTSO-E", "confidence": 0.95, "source": "keyword"}
+    ],
+    "location": {"lat": 50.8503, "lon": 4.3517, "country_code": "BE", "label": "Brussels, BE"},
+    "timestamp": "2026-12-07T19:00:00Z",
+    "ingested_at": "2026-12-07T19:15:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T19:15:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-07T19:30:00Z"
+    },
+    "raw_data": {
+      "GKGRECORDID": "20261207190000-303",
+      "V2Themes": "ENERGY_SECURITY;DIPLOMACY;CRITICAL_INFRASTRUCTURE",
+      "V2Tone": 4.1
+    },
+    "frameworks": [],
+    "metadata": {
+      "external_id": "20261207190000-303",
+      "themes": ["ENERGY_SECURITY", "DIPLOMACY", "CRITICAL_INFRASTRUCTURE"],
+      "tone": 4.1,
+      "country_code": "UA",
+      "sector": "energy"
+    }
+  },
+  {
+    "id": "33333333-0003-4000-8000-000000000004",
+    "source": "gdelt_gkg",
+    "source_grade": "B",
+    "domain": "info_ops",
+    "event_type": "gkg_narrative",
+    "title": "Perimeter Appliance Zero-Day Narratives Escalate Across UK Telecom Sector",
+    "summary": "GDELT GKG theme cluster tracking heightened media scrutiny on Palo Alto Networks firewall exposure across UK telecommunications and defence contractors.",
+    "url": "https://www.ncsc.gov.uk/news/network-edge-resilience-guidance",
+    "entities": [
+      {"type": "org", "value": "Palo Alto Networks", "confidence": 0.9, "source": "keyword"},
+      {"type": "cve", "value": "CVE-2024-3400", "confidence": 0.9, "source": "keyword"},
+      {"type": "sector", "value": "telecommunications", "confidence": 0.9, "source": "gdelt_gkg"},
+      {"type": "country", "value": "GB", "confidence": 0.95, "source": "gdelt_gkg"}
+    ],
+    "location": {"lat": 51.5072, "lon": -0.1276, "country_code": "GB", "label": "London, GB"},
+    "timestamp": "2026-12-08T09:00:00Z",
+    "ingested_at": "2026-12-08T09:15:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-08T09:15:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-08T09:30:00Z"
+    },
+    "raw_data": {
+      "GKGRECORDID": "20261208090000-404",
+      "V2Themes": "CYBER_SECURITY;TELECOMMUNICATIONS;SUPPLY_CHAIN",
+      "V2Tone": -3.2
+    },
+    "frameworks": [],
+    "metadata": {
+      "external_id": "20261208090000-404",
+      "themes": ["CYBER_SECURITY", "TELECOMMUNICATIONS", "SUPPLY_CHAIN"],
+      "tone": -3.2,
+      "country_code": "GB",
+      "sector": "telecommunications"
+    }
+  }
+]

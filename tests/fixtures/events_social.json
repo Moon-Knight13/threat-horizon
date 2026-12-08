@@ -1,0 +1,128 @@
+[
+  {
+    "id": "44444444-0004-4000-8000-000000000001",
+    "source": "hackernews",
+    "source_grade": "C",
+    "domain": "social",
+    "event_type": "social_post",
+    "title": "ConnectWise ScreenConnect CVE-2024-1709 exploited across healthcare systems",
+    "summary": "High-engagement HackerNews technical thread tracking emergency ScreenConnect patching and downstream pharmacy claims disruptions across healthcare networks.",
+    "url": "https://news.ycombinator.com/item?id=39440101",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-1709", "confidence": 1.0, "source": "keyword"},
+      {"type": "org", "value": "ConnectWise", "confidence": 0.95, "source": "keyword"},
+      {"type": "sector", "value": "healthcare", "confidence": 0.9, "source": "keyword"}
+    ],
+    "location": null,
+    "timestamp": "2026-12-07T12:40:00Z",
+    "ingested_at": "2026-12-07T12:45:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T12:45:00Z",
+      "source_lag": "PT5M",
+      "status": "live",
+      "next_poll": "2026-12-07T13:00:00Z"
+    },
+    "raw_data": {"hn_id": 39440101, "score": 482, "descendants": 231, "type": "story"},
+    "frameworks": [],
+    "metadata": {
+      "external_id": "39440101",
+      "score": 482,
+      "sector": "healthcare"
+    }
+  },
+  {
+    "id": "44444444-0004-4000-8000-000000000002",
+    "source": "hackernews",
+    "source_grade": "C",
+    "domain": "social",
+    "event_type": "social_post",
+    "title": "PostgreSQL security release addresses PL/Perl CVE-2024-10979 privilege escalation",
+    "summary": "Community discussion of PostgreSQL minor version upgrades for CVE-2024-10979 across self-hosted Linux and Docker database deployments.",
+    "url": "https://news.ycombinator.com/item?id=42140202",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-10979", "confidence": 1.0, "source": "keyword"},
+      {"type": "technology", "value": "postgresql", "confidence": 1.0, "source": "keyword"},
+      {"type": "technology", "value": "docker", "confidence": 0.85, "source": "keyword"},
+      {"type": "sector", "value": "technology", "confidence": 0.9, "source": "keyword"}
+    ],
+    "location": null,
+    "timestamp": "2026-12-07T17:10:00Z",
+    "ingested_at": "2026-12-07T17:15:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T17:15:00Z",
+      "source_lag": "PT5M",
+      "status": "live",
+      "next_poll": "2026-12-07T17:30:00Z"
+    },
+    "raw_data": {"hn_id": 42140202, "score": 315, "descendants": 114, "type": "story"},
+    "frameworks": [],
+    "metadata": {
+      "external_id": "42140202",
+      "score": 315,
+      "sector": "technology"
+    }
+  },
+  {
+    "id": "44444444-0004-4000-8000-000000000003",
+    "source": "hackernews",
+    "source_grade": "C",
+    "domain": "social",
+    "event_type": "social_post",
+    "title": "Technical root-cause analysis of Palo Alto PAN-OS GlobalProtect CVE-2024-3400",
+    "summary": "Security engineering breakdown of telemetry directory traversal and command execution mechanics in Palo Alto Networks GlobalProtect appliances.",
+    "url": "https://news.ycombinator.com/item?id=40010303",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-3400", "confidence": 1.0, "source": "keyword"},
+      {"type": "org", "value": "Palo Alto Networks", "confidence": 0.95, "source": "keyword"},
+      {"type": "sector", "value": "cybersecurity", "confidence": 0.9, "source": "keyword"}
+    ],
+    "location": null,
+    "timestamp": "2026-12-07T20:00:00Z",
+    "ingested_at": "2026-12-07T20:05:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T20:05:00Z",
+      "source_lag": "PT5M",
+      "status": "live",
+      "next_poll": "2026-12-07T20:20:00Z"
+    },
+    "raw_data": {"hn_id": 40010303, "score": 264, "descendants": 88, "type": "story"},
+    "frameworks": [],
+    "metadata": {
+      "external_id": "40010303",
+      "score": 264,
+      "sector": "cybersecurity"
+    }
+  },
+  {
+    "id": "44444444-0004-4000-8000-000000000004",
+    "source": "hackernews",
+    "source_grade": "C",
+    "domain": "social",
+    "event_type": "social_post",
+    "title": "Hardening Proxmox VE and Docker hosts against runc container breakout CVE-2024-21626",
+    "summary": "Operators share kernel AppArmor and unprivileged container mitigation checks for Proxmox VE and Linux Docker hosts affected by CVE-2024-21626.",
+    "url": "https://news.ycombinator.com/item?id=39220404",
+    "entities": [
+      {"type": "cve", "value": "CVE-2024-21626", "confidence": 1.0, "source": "keyword"},
+      {"type": "technology", "value": "proxmox", "confidence": 0.95, "source": "keyword"},
+      {"type": "technology", "value": "docker", "confidence": 0.95, "source": "keyword"},
+      {"type": "technology", "value": "linux", "confidence": 0.95, "source": "keyword"}
+    ],
+    "location": null,
+    "timestamp": "2026-12-08T07:30:00Z",
+    "ingested_at": "2026-12-08T07:35:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-08T07:35:00Z",
+      "source_lag": "PT5M",
+      "status": "live",
+      "next_poll": "2026-12-08T07:50:00Z"
+    },
+    "raw_data": {"hn_id": 39220404, "score": 189, "descendants": 67, "type": "story"},
+    "frameworks": [],
+    "metadata": {
+      "external_id": "39220404",
+      "score": 189,
+      "sector": "technology"
+    }
+  }
+]

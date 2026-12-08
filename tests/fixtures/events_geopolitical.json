@@ -1,0 +1,166 @@
+[
+  {
+    "id": "22222222-0002-4000-8000-000000000001",
+    "source": "gdelt_events",
+    "source_grade": "B",
+    "domain": "geopolitical",
+    "event_type": "gdelt_event",
+    "title": "Cross-Border Grid Interconnection Accord Reached for Eastern European Energy Corridor",
+    "summary": "GDELT CAMEO 042 diplomatic consultation event recording formal technical cooperation with ENTSO-E to expand emergency electricity transfer capacity into Ukraine.",
+    "url": "https://www.entsoe.eu/news/grid-synchronisation-update/",
+    "entities": [
+      {"type": "country", "value": "UA", "confidence": 1.0, "source": "gdelt_events"},
+      {"type": "sector", "value": "energy", "confidence": 0.95, "source": "keyword"},
+      {"type": "org", "value": "ENTSO-E", "confidence": 0.9, "source": "keyword"}
+    ],
+    "location": {"lat": 50.4501, "lon": 30.5234, "country_code": "UA", "label": "Kyiv, UA"},
+    "timestamp": "2026-12-07T10:00:00Z",
+    "ingested_at": "2026-12-07T10:15:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T10:15:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-07T10:30:00Z"
+    },
+    "raw_data": {"GLOBALEVENTID": "1149002101", "EventCode": "042", "GoldsteinScale": 7.0},
+    "frameworks": [],
+    "metadata": {
+      "external_id": "1149002101",
+      "goldstein_scale": 7.0,
+      "cameo_code": "042",
+      "country_code": "UA",
+      "sector": "energy"
+    }
+  },
+  {
+    "id": "22222222-0002-4000-8000-000000000002",
+    "source": "gdelt_events",
+    "source_grade": "B",
+    "domain": "geopolitical",
+    "event_type": "gdelt_event",
+    "title": "Multilateral Energy Infrastructure Protection Pledge Signed for Ukraine Grid",
+    "summary": "GDELT CAMEO 057 diplomatic cooperation event recording joint UK and European transformer reserve aid package supporting Ukrainian high-voltage grid stability.",
+    "url": "https://www.gov.uk/government/news/energy-grid-resilience-support",
+    "entities": [
+      {"type": "country", "value": "UA", "confidence": 1.0, "source": "gdelt_events"},
+      {"type": "country", "value": "GB", "confidence": 0.95, "source": "gdelt_events"},
+      {"type": "sector", "value": "energy", "confidence": 0.95, "source": "keyword"}
+    ],
+    "location": {"lat": 50.4501, "lon": 30.5234, "country_code": "UA", "label": "Kyiv, UA"},
+    "timestamp": "2026-12-07T12:00:00Z",
+    "ingested_at": "2026-12-07T12:15:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T12:15:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-07T12:30:00Z"
+    },
+    "raw_data": {"GLOBALEVENTID": "1149002102", "EventCode": "057", "GoldsteinScale": 5.5},
+    "frameworks": [],
+    "metadata": {
+      "external_id": "1149002102",
+      "goldstein_scale": 5.5,
+      "cameo_code": "057",
+      "country_code": "UA",
+      "sector": "energy"
+    }
+  },
+  {
+    "id": "22222222-0002-4000-8000-000000000003",
+    "source": "gdelt_events",
+    "source_grade": "B",
+    "domain": "geopolitical",
+    "event_type": "gdelt_event",
+    "title": "Coordinated Strike Disrupts High-Voltage Substations Across Central Ukraine",
+    "summary": "GDELT CAMEO 190 conflict event recording kinetic strikes against regional electrical distribution substations in Ukraine hours after grid cooperation talks.",
+    "url": "https://www.reuters.com/world/europe/grid-substation-disruption-report/",
+    "entities": [
+      {"type": "country", "value": "UA", "confidence": 1.0, "source": "gdelt_events"},
+      {"type": "sector", "value": "energy", "confidence": 0.98, "source": "keyword"}
+    ],
+    "location": {"lat": 49.9935, "lon": 36.2304, "country_code": "UA", "label": "Kharkiv, UA"},
+    "timestamp": "2026-12-07T15:00:00Z",
+    "ingested_at": "2026-12-07T15:15:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T15:15:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-07T15:30:00Z"
+    },
+    "raw_data": {"GLOBALEVENTID": "1149002103", "EventCode": "190", "GoldsteinScale": -8.0},
+    "frameworks": [],
+    "metadata": {
+      "external_id": "1149002103",
+      "goldstein_scale": -8.0,
+      "cameo_code": "190",
+      "country_code": "UA",
+      "sector": "energy"
+    }
+  },
+  {
+    "id": "22222222-0002-4000-8000-000000000004",
+    "source": "gdelt_events",
+    "source_grade": "B",
+    "domain": "geopolitical",
+    "event_type": "gdelt_event",
+    "title": "Coercive Infrastructure Disruption Targets Western Ukraine Transmission Nodes",
+    "summary": "GDELT CAMEO 173 coercive action event reporting simultaneous telemetry interference and power transmission cutoffs affecting Ukrainian cross-border interconnectors.",
+    "url": "https://www.bbc.co.uk/news/world-europe-grid-interconnector-alert",
+    "entities": [
+      {"type": "country", "value": "UA", "confidence": 1.0, "source": "gdelt_events"},
+      {"type": "sector", "value": "energy", "confidence": 0.95, "source": "keyword"},
+      {"type": "org", "value": "ENTSO-E", "confidence": 0.85, "source": "keyword"}
+    ],
+    "location": {"lat": 49.8397, "lon": 24.0297, "country_code": "UA", "label": "Lviv, UA"},
+    "timestamp": "2026-12-07T17:30:00Z",
+    "ingested_at": "2026-12-07T17:45:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-07T17:45:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-07T18:00:00Z"
+    },
+    "raw_data": {"GLOBALEVENTID": "1149002104", "EventCode": "173", "GoldsteinScale": -9.5},
+    "frameworks": [],
+    "metadata": {
+      "external_id": "1149002104",
+      "goldstein_scale": -9.5,
+      "cameo_code": "173",
+      "country_code": "UA",
+      "sector": "energy"
+    }
+  },
+  {
+    "id": "22222222-0002-4000-8000-000000000005",
+    "source": "gdelt_events",
+    "source_grade": "B",
+    "domain": "geopolitical",
+    "event_type": "gdelt_event",
+    "title": "North Sea Subsea Telecom and Energy Cable Monitoring Taskforce Convened in London",
+    "summary": "GDELT CAMEO 036 intent-to-cooperate event recording UK defence and telecommunications coordination on subsea fibre and offshore energy pipeline protection.",
+    "url": "https://www.gov.uk/government/news/north-sea-subsea-infrastructure-dialogue",
+    "entities": [
+      {"type": "country", "value": "GB", "confidence": 1.0, "source": "gdelt_events"},
+      {"type": "sector", "value": "telecommunications", "confidence": 0.9, "source": "keyword"},
+      {"type": "sector", "value": "defence", "confidence": 0.9, "source": "keyword"}
+    ],
+    "location": {"lat": 51.5072, "lon": -0.1276, "country_code": "GB", "label": "London, GB"},
+    "timestamp": "2026-12-08T08:00:00Z",
+    "ingested_at": "2026-12-08T08:15:00Z",
+    "freshness": {
+      "fetched_at": "2026-12-08T08:15:00Z",
+      "source_lag": "PT15M",
+      "status": "live",
+      "next_poll": "2026-12-08T08:30:00Z"
+    },
+    "raw_data": {"GLOBALEVENTID": "1149002105", "EventCode": "036", "GoldsteinScale": 3.4},
+    "frameworks": [],
+    "metadata": {
+      "external_id": "1149002105",
+      "goldstein_scale": 3.4,
+      "cameo_code": "036",
+      "country_code": "GB",
+      "sector": "defence"
+    }
+  }
+]
