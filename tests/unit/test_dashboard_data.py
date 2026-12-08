@@ -167,3 +167,71 @@ class TestApiDashboardData:
         assert len(data["narratives"]) == 1
         assert len(data["countermeasures"]) >= 1
         assert data["timeline"][0]["title"] == "Event api-2"
+
+    def test_empty_api_triggers_refresh_and_re_fetches(self) -> None:
+        ev1 = _make_event("hydrated-1", offset_hours=0)
+        call_count = {"events": 0, "refresh": 0}
+
+        def _fake_get(url: str) -> MagicMock:
+            resp = MagicMock()
+            resp.raise_for_status.return_value = None
+            if url.endswith("/events"):
+                call_count["events"] += 1
+                items = (
+                    []
+                    if call_count["events"] == 1
+                    else [ev1.model_dump(mode="json")]
+                )
+                resp.json.return_value = {"items": items, "total": len(items)}
+            elif url.endswith("/clusters"):
+                resp.json.return_value = {"items": [], "total": 0}
+            elif url.endswith("/warnings"):
+                resp.json.return_value = {
+                    "domain_warning_levels": {"cyber": "ROUTINE"},
+                    "cross_domain_escalation": False,
+                }
+            return resp
+
+        def _fake_post(url: str, **kwargs: object) -> MagicMock:
+            call_count["refresh"] += 1
+            resp = MagicMock()
+            resp.raise_for_status.return_value = None
+            return resp
+
+        mock_client = MagicMock()
+        mock_client.__enter__.return_value = mock_client
+        mock_client.__exit__.return_value = False
+        mock_client.get.side_effect = _fake_get
+        mock_client.post.side_effect = _fake_post
+
+        with patch("threat_horizon.dashboard.data.httpx.Client", return_value=mock_client):
+            data = load_dashboard_data(api_url="http://localhost:8080")
+
+        assert call_count["refresh"] == 1
+        assert call_count["events"] == 2
+        assert data["is_live"] is True
+        assert len(data["events"]) == 1
+
+    def test_empty_api_after_refresh_falls_back_to_fixtures(self) -> None:
+        def _fake_empty_get(url: str) -> MagicMock:
+            resp = MagicMock()
+            resp.raise_for_status.return_value = None
+            resp.json.return_value = {"items": [], "total": 0}
+            return resp
+
+        def _fake_post(url: str, **kwargs: object) -> MagicMock:
+            resp = MagicMock()
+            resp.raise_for_status.return_value = None
+            return resp
+
+        mock_client = MagicMock()
+        mock_client.__enter__.return_value = mock_client
+        mock_client.__exit__.return_value = False
+        mock_client.get.side_effect = _fake_empty_get
+        mock_client.post.side_effect = _fake_post
+
+        with patch("threat_horizon.dashboard.data.httpx.Client", return_value=mock_client):
+            data = load_dashboard_data(api_url="http://localhost:8080")
+
+        assert data["is_live"] is False
+        assert len(data["events"]) >= 1
