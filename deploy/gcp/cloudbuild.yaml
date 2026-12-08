@@ -1,0 +1,72 @@
+substitutions:
+  _REGION: europe-west2
+  _AR_REPO: threat-horizon
+  _API_SERVICE: threat-horizon-api
+  _DASHBOARD_SERVICE: threat-horizon-dashboard
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    id: build-api
+    args:
+      - build
+      - -f
+      - Dockerfile.api
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/api:${SHORT_SHA}
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    id: build-dashboard
+    args:
+      - build
+      - -f
+      - Dockerfile.dashboard
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/dashboard:${SHORT_SHA}
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    id: push-api
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/api:${SHORT_SHA}
+
+  - name: gcr.io/cloud-builders/docker
+    id: push-dashboard
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/dashboard:${SHORT_SHA}
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    id: deploy-api
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_API_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/api:${SHORT_SHA}
+      - --region=${_REGION}
+      - --platform=managed
+      - --port=8080
+      - --allow-unauthenticated
+      - --memory=512Mi
+      - --cpu=1
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    id: deploy-dashboard
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_DASHBOARD_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/dashboard:${SHORT_SHA}
+      - --region=${_REGION}
+      - --platform=managed
+      - --port=8080
+      - --allow-unauthenticated
+      - --memory=512Mi
+      - --cpu=1
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/api:${SHORT_SHA}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/dashboard:${SHORT_SHA}
