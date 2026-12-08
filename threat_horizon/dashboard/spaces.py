@@ -64,6 +64,50 @@ def _render_iw_tab(st: Any, payload: dict[str, Any]) -> None:
     render_iw_panel(payload.get("warnings"), st_module=st)
 
 
+def _render_sources_section(st: Any, payload: dict[str, Any]) -> None:
+    """Render Data Sources & Lineage when rich widgets are supported."""
+    if not _supports(st, "dataframe", "success", "info", "expander"):
+        return
+    from threat_horizon.dashboard.components.intel_views import render_sources_panel
+
+    render_sources_panel(
+        payload.get("source_summary"),
+        is_live=bool(payload.get("is_live", False)),
+        st_module=st,
+    )
+
+
+def _render_triangulation_section(st: Any, payload: dict[str, Any]) -> None:
+    """Render Triangulation & Contradictions when rich widgets are supported."""
+    if not _supports(st, "dataframe", "warning", "info", "expander"):
+        return
+    from threat_horizon.dashboard.components.intel_views import render_triangulation_panel
+
+    render_triangulation_panel(payload.get("clusters") or [], st_module=st)
+
+
+def _render_narratives_section(st: Any, payload: dict[str, Any]) -> None:
+    """Render Narratives & Longitudinal Timeline when rich widgets are supported."""
+    if not _supports(st, "dataframe", "button", "info", "markdown"):
+        return
+    from threat_horizon.dashboard.components.intel_views import render_narratives_timeline
+
+    render_narratives_timeline(
+        payload.get("narratives") or [],
+        payload.get("events") or [],
+        st_module=st,
+    )
+
+
+def _render_countermeasures_section(st: Any, payload: dict[str, Any]) -> None:
+    """Render D3FEND + DISARM Blue countermeasure cards when rich widgets are supported."""
+    if not _supports(st, "expander", "button", "info", "markdown"):
+        return
+    from threat_horizon.dashboard.components.intel_views import render_countermeasures_panel
+
+    render_countermeasures_panel(payload.get("countermeasures") or [], st_module=st)
+
+
 def personal_space(st_module: Any = None, data: dict[str, Any] | None = None) -> SpaceTheme:
     """Render the Personal space layout (FR-33, cyan accent)."""
     st = _resolve_st(st_module)
@@ -81,11 +125,13 @@ def personal_space(st_module: Any = None, data: dict[str, Any] | None = None) ->
         with col2:
             st.metric("Homelab CVEs", payload.get("homelab_cves", 0))
         _render_overview_map(st, payload)
+        _render_sources_section(st, payload)
 
     with tab_clusters:
         st.subheader("Clusters Ranked by Personal Relevance")
         st.caption("Ordered by overlap with ~/.threat-horizon/profile.yaml.")
         _render_clusters_tab(st, SpaceName.PERSONAL, payload)
+        _render_triangulation_section(st, payload)
 
     with tab_iw:
         st.subheader("Domain Warning Levels")
@@ -107,10 +153,12 @@ def personal_space(st_module: Any = None, data: dict[str, Any] | None = None) ->
             )
         else:
             st.info("Skill demand trends and homelab stack vulnerability matches appear here.")
+        _render_narratives_section(st, payload)
 
     with tab_actions:
         st.subheader("CV Steering & Patch Priorities")
         st.caption("Concrete next steps tailored to your personal profile.")
+        _render_countermeasures_section(st, payload)
 
     return theme
 
@@ -128,11 +176,13 @@ def business_space(st_module: Any = None, data: dict[str, Any] | None = None) ->
         st.subheader("Financial Exposure Summary (£)")
         st.metric("Estimated Exposure (GBP)", payload.get("exposure_gbp", "£0"))
         _render_overview_map(st, payload)
+        _render_sources_section(st, payload)
 
     with tab_clusters:
         st.subheader("Clusters Ranked by £ Impact")
         st.caption("Estimated from event type × sector × severity.")
         _render_clusters_tab(st, SpaceName.BUSINESS, payload)
+        _render_triangulation_section(st, payload)
 
     with tab_iw:
         st.subheader("£ Exposure per Domain")
@@ -142,10 +192,12 @@ def business_space(st_module: Any = None, data: dict[str, Any] | None = None) ->
     with tab_detail:
         st.subheader("Cost / Benefit Countermeasures")
         st.info("Remediation cost vs. risk reduction breakdown.")
+        _render_narratives_section(st, payload)
 
     with tab_actions:
         st.subheader("Remediation ROI Cards")
         st.caption("Prioritised by exposure / remediation ROI.")
+        _render_countermeasures_section(st, payload)
 
     return theme
 
@@ -163,11 +215,13 @@ def defence_space(st_module: Any = None, data: dict[str, Any] | None = None) -> 
         st.subheader("Operational Picture & Map View")
         st.metric("Imposed Cost Index", payload.get("imposed_cost", "0"))
         _render_overview_map(st, payload)
+        _render_sources_section(st, payload)
 
     with tab_clusters:
         st.subheader("Clusters Ranked by Strategic Risk")
         st.caption("Ranked by strategic risk and attribution confidence.")
         _render_clusters_tab(st, SpaceName.DEFENCE, payload)
+        _render_triangulation_section(st, payload)
 
     with tab_iw:
         st.subheader("Grabo I&W Firing Indicators")
@@ -177,10 +231,12 @@ def defence_space(st_module: Any = None, data: dict[str, Any] | None = None) -> 
     with tab_detail:
         st.subheader("Attribution & Imposed Cost")
         st.info("Campaign complexity heuristics and adversary re-tooling cost.")
+        _render_narratives_section(st, payload)
 
     with tab_actions:
         st.subheader("Counter-Tactics (ATT&CK / DISARM / D3FEND)")
         st.caption("Defensive counter-tactics across supported frameworks.")
+        _render_countermeasures_section(st, payload)
 
     return theme
 
