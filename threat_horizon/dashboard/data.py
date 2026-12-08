@@ -235,31 +235,40 @@ def load_fixture_dashboard_data() -> dict[str, Any]:
     )
 
 
+def _parse_items(payload: Any) -> list[Any]:
+    """Extract list items from paginated envelope or raw list payload."""
+    if isinstance(payload, dict):
+        items = payload.get("items", [])
+        return list(items) if isinstance(items, list) else []
+    return list(payload) if isinstance(payload, list) else []
+
+
 def _fetch_api_dashboard_data(api_url: str) -> dict[str, Any]:
     """Fetch events, clusters, and warnings from the FastAPI backend."""
     base = api_url.rstrip("/")
     with httpx.Client(timeout=3.0) as client:
         events_resp = client.get(f"{base}/events")
         events_resp.raise_for_status()
+        raw_events = _parse_items(events_resp.json())
+
+        if not raw_events:
+            refresh_resp = client.post(f"{base}/refresh", timeout=15.0)
+            refresh_resp.raise_for_status()
+            events_resp = client.get(f"{base}/events")
+            events_resp.raise_for_status()
+            raw_events = _parse_items(events_resp.json())
+
+        if not raw_events:
+            logger.warning("API returned 0 events after refresh; falling back to fixture data")
+            return load_fixture_dashboard_data()
+
         clusters_resp = client.get(f"{base}/clusters")
         clusters_resp.raise_for_status()
         warnings_resp = client.get(f"{base}/warnings")
         warnings_resp.raise_for_status()
 
-    events_payload = events_resp.json()
-    raw_events = (
-        events_payload.get("items", events_payload)
-        if isinstance(events_payload, dict)
-        else events_payload
-    )
     events = [UnifiedEvent.model_validate(item) for item in raw_events]
-
-    clusters_payload = clusters_resp.json()
-    raw_clusters = (
-        clusters_payload.get("items", clusters_payload)
-        if isinstance(clusters_payload, dict)
-        else clusters_payload
-    )
+    raw_clusters = _parse_items(clusters_resp.json())
     clusters = [ThreatCluster.model_validate(item) for item in raw_clusters]
     if clusters and events and all(c.triangulation.confidence == 0.0 for c in clusters):
         clusters = _score_clusters(clusters, events)

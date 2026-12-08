@@ -52,6 +52,7 @@ steps:
       - --allow-unauthenticated
       - --memory=512Mi
       - --cpu=1
+      - --set-env-vars=THREAT_HORIZON_HYDRATE_ON_STARTUP=1
 
   - name: gcr.io/google.com/cloudsdktool/cloud-sdk
     id: deploy-dashboard
