@@ -1,5 +1,7 @@
 # Workload Identity Federation Setup for GitHub Actions
 
+> **Note (`naddaichack26lon-644`):** This project currently uses the native **Cloud Build GitHub trigger `deploy-tagged-release` (`fb50c061`)** for `v*` tag deployments instead of GitHub Actions WIF, because the `gcplab.me` lab environment restricts `iam.workloadIdentityPools.create` and `setIamPolicy`. Keep this guide as reference for standard GCP organizations where WIF is permitted.
+
 This guide configures keyless authentication between `Moon-Knight13/threat-horizon` GitHub Actions and Google Cloud (`naddaichack26lon-644` / `europe-west2`) using **Workload Identity Federation (WIF)**. No static JSON service account keys are created or stored.
 
 ## 1. Set Environment Variables (Cloud Shell)
