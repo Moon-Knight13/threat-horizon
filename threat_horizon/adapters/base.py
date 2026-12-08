@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from abc import ABC, abstractmethod
 from datetime import UTC, datetime, timedelta
@@ -134,6 +135,8 @@ class BaseAdapter(ABC):
 
         self.last_success = None
         self.consecutive_failures = 0
+        self.next_retry_delay = 0.0
+        self._run_lock = asyncio.Lock()
 
     @abstractmethod
     async def fetch(self) -> list[RawEvent]:
@@ -147,6 +150,7 @@ class BaseAdapter(ABC):
         """Increment failure count and return capped exponential backoff in seconds."""
         self.consecutive_failures += 1
         delay = float(min(30.0 * (2 ** (self.consecutive_failures - 1)), 120.0))
+        self.next_retry_delay = delay
         logger.debug(
             "%s: consecutive_failures=%d backoff=%.1fs",
             self.name,
@@ -157,15 +161,23 @@ class BaseAdapter(ABC):
 
     async def run(self, bus: EventPublisher) -> list[UnifiedEvent]:
         """Execute one isolated fetch-normalise-publish polling cycle."""
+        async with self._run_lock:
+            return await self._run_locked(bus)
+
+    async def _run_locked(self, bus: EventPublisher) -> list[UnifiedEvent]:
         if not self.budget.can_call():
             logger.warning("%s: budget exhausted, skipping", self.name)
             return []
 
+        self.budget.record_call()
         try:
             raw_events = await self.fetch()
-            self.budget.record_call()
         except AdapterError as exc:
             logger.error("%s: fetch failed: %s", self.name, exc)
+            self._backoff()
+            return []
+        except Exception as exc:
+            logger.error("%s: unexpected fetch error: %s", self.name, exc)
             self._backoff()
             return []
 
@@ -181,7 +193,7 @@ class BaseAdapter(ABC):
         for raw in raw_events:
             try:
                 event = self.normalise(raw)
-            except ValidationError as exc:
+            except Exception as exc:
                 logger.warning("%s: dropping malformed event: %s", self.name, exc)
                 continue
 
@@ -203,6 +215,10 @@ class BaseAdapter(ABC):
             await bus.publish(event)
             published.append(event)
 
-        self.last_success = datetime.now(UTC)
-        self.consecutive_failures = 0
+        if published:
+            self.last_success = datetime.now(UTC)
+            self.consecutive_failures = 0
+        else:
+            logger.warning("%s: all %d events dropped during normalisation", self.name, len(raw_events))
+
         return published

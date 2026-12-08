@@ -299,7 +299,7 @@ class TestBaseAdapterRuntime:
         assert failed_result == []
         assert failing_adapter.consecutive_failures == 1
         assert failing_adapter.last_success is None
-        assert failing_adapter.budget.used_today == 0
+        assert failing_adapter.budget.used_today == 1  # failed calls count toward budget
         backoff_spy.assert_called_once()
         assert "broken_feed" in caplog.text
         assert "HTTP 429 Too Many Requests" in caplog.text
