@@ -91,6 +91,12 @@ class TestDashboardSidebarAndTheme:
         assert ".th-card" in css
         assert ".th-badge-live" in css
         assert ".th-badge-fixture" in css
+        assert ".th-proof-card" in css
+        assert ".th-grade-badge" in css
+        assert ".grade-a" in css
+        assert ".grade-b" in css
+        assert ".grade-c" in css
+        assert ".th-signal-strip" in css
         assert "#EF4444" in css
 
     def test_sidebar_perspective_switcher_updates_query_params(self) -> None:
