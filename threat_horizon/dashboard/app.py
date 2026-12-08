@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+from threat_horizon.dashboard.data import load_dashboard_data
 from threat_horizon.dashboard.spaces import render_space
 from threat_horizon.dashboard.theme import (
     SPACE_THEMES,
@@ -22,7 +23,7 @@ def get_space_from_query_params(query_params: Mapping[str, Any] | None) -> Space
     return resolve_space(query_params.get("space"))
 
 
-def main(st_module: Any = None) -> SpaceName:
+def main(st_module: Any = None, data: dict[str, Any] | None = None) -> SpaceName:
     """Run the Threat Horizon Streamlit dashboard shell."""
     if st_module is None:
         import streamlit as st
@@ -49,7 +50,12 @@ def main(st_module: Any = None) -> SpaceName:
         space = selected_space
         theme = SPACE_THEMES[space]
 
-    render_space(space, st_module=st)
+    resolved_data = (
+        data
+        if data is not None
+        else (load_dashboard_data() if hasattr(st, "pydeck_chart") else None)
+    )
+    render_space(space, st_module=st, data=resolved_data)
     return space
 
 

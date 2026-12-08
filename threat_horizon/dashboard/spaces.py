@@ -17,6 +17,11 @@ def _resolve_st(st_module: Any) -> Any:
     return st
 
 
+def _supports(st: Any, *attrs: str) -> bool:
+    """Return True when the Streamlit module/stub supports all given methods."""
+    return all(hasattr(st, attr) for attr in attrs)
+
+
 def _render_space_header(st: Any, theme: SpaceTheme) -> None:
     """Render shared space header and metric strip."""
     st.title(f"Threat Horizon — {theme.label} Space")
@@ -28,6 +33,35 @@ def _render_space_header(st: Any, theme: SpaceTheme) -> None:
         f"</div>",
         unsafe_allow_html=True,
     )
+
+
+def _render_overview_map(st: Any, payload: dict[str, Any]) -> None:
+    """Render geolocated event map when pydeck_chart is supported."""
+    if not _supports(st, "pydeck_chart"):
+        return
+    from threat_horizon.dashboard.components.map_view import render_map
+
+    events = payload.get("events")
+    render_map(events, st_module=st, use_fixtures=events is None)
+
+
+def _render_clusters_tab(st: Any, space: SpaceName, payload: dict[str, Any]) -> None:
+    """Render ranked cluster table when dataframe is supported."""
+    if not _supports(st, "dataframe"):
+        return
+    from threat_horizon.dashboard.components.cluster_panel import render_cluster_panel
+
+    clusters = payload.get("clusters") or []
+    render_cluster_panel(clusters, space=space, st_module=st)
+
+
+def _render_iw_tab(st: Any, payload: dict[str, Any]) -> None:
+    """Render Grabo I&W domain warning panel when warning/success are supported."""
+    if not _supports(st, "warning", "success"):
+        return
+    from threat_horizon.dashboard.components.iw_panel import render_iw_panel
+
+    render_iw_panel(payload.get("warnings"), st_module=st)
 
 
 def personal_space(st_module: Any = None, data: dict[str, Any] | None = None) -> SpaceTheme:
@@ -46,18 +80,33 @@ def personal_space(st_module: Any = None, data: dict[str, Any] | None = None) ->
             st.metric("Relevant Clusters", payload.get("relevant_clusters", 0))
         with col2:
             st.metric("Homelab CVEs", payload.get("homelab_cves", 0))
+        _render_overview_map(st, payload)
 
     with tab_clusters:
         st.subheader("Clusters Ranked by Personal Relevance")
         st.caption("Ordered by overlap with ~/.threat-horizon/profile.yaml.")
+        _render_clusters_tab(st, SpaceName.PERSONAL, payload)
 
     with tab_iw:
         st.subheader("Domain Warning Levels")
         st.caption("6 Grabo intelligence domains + cross-domain escalation status.")
+        _render_iw_tab(st, payload)
 
     with tab_detail:
         st.subheader("Career Signals & Homelab CVEs")
-        st.info("Skill demand trends and homelab stack vulnerability matches appear here.")
+        if _supports(st, "warning", "success", "checkbox"):
+            from threat_horizon.dashboard.components.personal_view import (
+                render_personal_space_content,
+            )
+
+            render_personal_space_content(
+                relevance=payload.get("relevance"),
+                career_result=payload.get("career_result"),
+                clusters=payload.get("clusters") or (),
+                st_module=st,
+            )
+        else:
+            st.info("Skill demand trends and homelab stack vulnerability matches appear here.")
 
     with tab_actions:
         st.subheader("CV Steering & Patch Priorities")
@@ -78,14 +127,17 @@ def business_space(st_module: Any = None, data: dict[str, Any] | None = None) ->
     with tab_overview:
         st.subheader("Financial Exposure Summary (£)")
         st.metric("Estimated Exposure (GBP)", payload.get("exposure_gbp", "£0"))
+        _render_overview_map(st, payload)
 
     with tab_clusters:
         st.subheader("Clusters Ranked by £ Impact")
         st.caption("Estimated from event type × sector × severity.")
+        _render_clusters_tab(st, SpaceName.BUSINESS, payload)
 
     with tab_iw:
         st.subheader("£ Exposure per Domain")
         st.caption("Domain warning levels mapped to financial risk exposure.")
+        _render_iw_tab(st, payload)
 
     with tab_detail:
         st.subheader("Cost / Benefit Countermeasures")
@@ -110,14 +162,17 @@ def defence_space(st_module: Any = None, data: dict[str, Any] | None = None) -> 
     with tab_overview:
         st.subheader("Operational Picture & Map View")
         st.metric("Imposed Cost Index", payload.get("imposed_cost", "0"))
+        _render_overview_map(st, payload)
 
     with tab_clusters:
         st.subheader("Clusters Ranked by Strategic Risk")
         st.caption("Ranked by strategic risk and attribution confidence.")
+        _render_clusters_tab(st, SpaceName.DEFENCE, payload)
 
     with tab_iw:
         st.subheader("Grabo I&W Firing Indicators")
         st.caption("Active indicator IDs and cross-domain escalation posture.")
+        _render_iw_tab(st, payload)
 
     with tab_detail:
         st.subheader("Attribution & Imposed Cost")
