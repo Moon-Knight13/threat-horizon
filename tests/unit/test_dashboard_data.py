@@ -1,0 +1,169 @@
+"""Unit tests for the enriched dashboard data loader."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from unittest.mock import MagicMock, patch
+
+from threat_horizon.dashboard.data import (
+    load_dashboard_data,
+    load_fixture_dashboard_data,
+)
+from threat_horizon.models.cluster import ThreatCluster, TriangulationScore
+from threat_horizon.models.enums import Domain, SourceGrade, WarningLevel
+from threat_horizon.models.event import Entity, EventFreshness, FrameworkMapping, UnifiedEvent
+
+
+def _make_event(event_id: str, *, offset_hours: int = 0) -> UnifiedEvent:
+    ts = datetime(2026, 12, 7, 12, 0, tzinfo=UTC) + timedelta(hours=offset_hours)
+    return UnifiedEvent(
+        id=event_id,
+        source="nvd" if offset_hours == 0 else "cisa_kev",
+        source_grade=SourceGrade.A,
+        domain=Domain.CYBER,
+        event_type="CVE",
+        title=f"Event {event_id}",
+        summary=f"Summary {event_id}",
+        entities=[Entity(type="cve", value="CVE-2024-1709", confidence=1.0)],
+        frameworks=[
+            FrameworkMapping(
+                framework="ATT&CK",
+                technique_id="T1190",
+                technique_name="Exploit Public-Facing Application",
+                tactic="Initial Access",
+            )
+        ],
+        timestamp=ts,
+        ingested_at=ts,
+        freshness=EventFreshness(
+            fetched_at=ts,
+            source_lag=timedelta(minutes=5),
+            status="live",
+            next_poll=ts + timedelta(minutes=15),
+        ),
+    )
+
+
+class TestFixtureDashboardData:
+    """Tests for load_fixture_dashboard_data() rich intelligence fields."""
+
+    def test_returns_all_required_existing_and_enriched_keys(self) -> None:
+        data = load_fixture_dashboard_data()
+
+        for key in (
+            "events",
+            "clusters",
+            "warnings",
+            "relevance",
+            "career_result",
+            "relevant_clusters",
+            "homelab_cves",
+            "exposure_gbp",
+            "imposed_cost",
+            "is_live",
+            "source_summary",
+            "narratives",
+            "countermeasures",
+            "timeline",
+        ):
+            assert key in data
+
+        assert data["is_live"] is False
+        assert len(data["events"]) >= 1
+        assert len(data["clusters"]) >= 1
+        assert all(
+            0.0 <= c.triangulation.confidence <= 1.0 for c in data["clusters"]
+        )
+        assert any(c.triangulation.confidence > 0.0 for c in data["clusters"])
+        assert len(data["source_summary"]) >= 1
+        assert {
+            "source",
+            "domain",
+            "grade",
+            "count",
+            "sample_urls",
+            "latest_timestamp",
+            "origin",
+        }.issubset(data["source_summary"][0].keys())
+        assert data["source_summary"][0]["origin"] == "fixture"
+        assert len(data["narratives"]) >= 1
+        assert len(data["countermeasures"]) >= 1
+        assert len(data["timeline"]) == len(data["events"])
+        timestamps = [item["timestamp"] for item in data["timeline"]]
+        assert timestamps == sorted(timestamps)
+
+
+class TestApiDashboardData:
+    """Tests for _fetch_api_dashboard_data() via load_dashboard_data(api_url=...)."""
+
+    def test_fetches_and_normalises_api_payloads(self) -> None:
+        ev1 = _make_event("api-1", offset_hours=2)
+        ev2 = _make_event("api-2", offset_hours=0)
+        cluster = ThreatCluster(
+            id="cl-api-1",
+            events=[ev1.id, ev2.id],
+            entities=[Entity(type="cve", value="CVE-2024-1709", confidence=1.0)],
+            domains=[Domain.CYBER],
+            triangulation=TriangulationScore(
+                source_independence=0.67,
+                domain_spread=0.33,
+                temporal_coherence=0.97,
+                contradiction_bonus=0.0,
+                grade_weight=1.0,
+                confidence=0.58,
+                importance="elevated",
+            ),
+            warning_level=WarningLevel.ELEVATED,
+            created_at=ev2.timestamp,
+            updated_at=ev1.timestamp,
+        )
+        warnings_payload = {
+            "domain_warning_levels": {
+                "political": "ROUTINE",
+                "economic": "ROUTINE",
+                "cyber": "ELEVATED",
+                "information": "ROUTINE",
+                "civil_defense": "ROUTINE",
+                "critical_infrastructure": "ROUTINE",
+            },
+            "cross_domain_escalation": False,
+            "firing_indicator_ids": ["C-01"],
+            "cluster_count": 1,
+        }
+
+        def _fake_get(url: str) -> MagicMock:
+            resp = MagicMock()
+            resp.raise_for_status.return_value = None
+            if url.endswith("/events"):
+                resp.json.return_value = {
+                    "items": [ev1.model_dump(mode="json"), ev2.model_dump(mode="json")],
+                    "total": 2,
+                }
+            elif url.endswith("/clusters"):
+                resp.json.return_value = {
+                    "items": [cluster.model_dump(mode="json")],
+                    "total": 1,
+                }
+            elif url.endswith("/warnings"):
+                resp.json.return_value = warnings_payload
+            return resp
+
+        mock_client = MagicMock()
+        mock_client.__enter__.return_value = mock_client
+        mock_client.__exit__.return_value = False
+        mock_client.get.side_effect = _fake_get
+
+        with patch("threat_horizon.dashboard.data.httpx.Client", return_value=mock_client):
+            data = load_dashboard_data(api_url="http://localhost:8080")
+
+        assert data["is_live"] is True
+        assert len(data["events"]) == 2
+        assert len(data["clusters"]) == 1
+        assert data["warnings"]["cross_domain_escalation"] is False
+        assert data["warnings"]["domains"]["cyber"]["level"] == "ELEVATED"
+        assert len(data["source_summary"]) == 2
+        assert data["source_summary"][0]["origin"] == "live"
+        assert "latest_timestamp" in data["source_summary"][0]
+        assert len(data["narratives"]) == 1
+        assert len(data["countermeasures"]) >= 1
+        assert data["timeline"][0]["title"] == "Event api-2"
