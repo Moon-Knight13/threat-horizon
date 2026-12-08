@@ -1,0 +1,294 @@
+{
+  "scenario_id": "baltic-logistics-escalation-2026",
+  "title": "Baltic Logistics & Energy Corridor Escalation (48h Multi-Domain Scenario)",
+  "description": "Pre-seeded 48-hour multi-domain threat scenario spanning geopolitical, cyber, info_ops, social, financial, and government signals.",
+  "events": [
+    {
+      "id": "demo-95-geo-001",
+      "source": "gdelt_events",
+      "source_grade": "B",
+      "domain": "geopolitical",
+      "event_type": "diplomatic_tension",
+      "title": "GDELT CAMEO 130: Diplomatic Warning Issued Over Baltic Maritime Transit Corridor",
+      "summary": "Sudden escalation in diplomatic protests and maritime transit inspections along the Baltic logistics corridor, with Goldstein stability score dropping sharply to -6.5.",
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=baltic+maritime+corridor",
+      "entities": [
+        {"type": "country", "value": "EE", "confidence": 0.98, "source": "gdelt_events"},
+        {"type": "sector", "value": "logistics", "confidence": 0.95, "source": "gdelt_events"},
+        {"type": "org", "value": "BalticGrid", "confidence": 0.9, "source": "gdelt_events"}
+      ],
+      "location": {"lat": 59.437, "lon": 24.7536, "country_code": "EE", "label": "Tallinn, EE"},
+      "timestamp": "2026-12-06T08:00:00Z",
+      "ingested_at": "2026-12-06T08:15:00Z",
+      "freshness": {
+        "fetched_at": "2026-12-06T08:15:00Z",
+        "source_lag": "PT15M",
+        "status": "live",
+        "next_poll": "2026-12-06T08:30:00Z"
+      },
+      "raw_data": {"EventCode": "130", "GoldsteinScale": -6.5},
+      "frameworks": [],
+      "metadata": {
+        "external_id": "demo-gdelt-001",
+        "goldstein_scale": -6.5,
+        "cameo_code": "130",
+        "country_code": "EE",
+        "sector": "logistics",
+        "tags": {"indicator_id": "P-06"}
+      }
+    },
+    {
+      "id": "demo-95-geo-002",
+      "source": "gdelt_events",
+      "source_grade": "B",
+      "domain": "geopolitical",
+      "event_type": "diplomatic_tension",
+      "title": "Unscheduled National Security Council Session Convened on Port & Grid Security",
+      "summary": "Emergency security council consultations reported following border transit friction and maritime shipping delays.",
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=baltic+security+council",
+      "entities": [
+        {"type": "country", "value": "EE", "confidence": 0.98, "source": "gdelt_events"},
+        {"type": "sector", "value": "logistics", "confidence": 0.95, "source": "gdelt_events"}
+      ],
+      "location": {"lat": 59.437, "lon": 24.7536, "country_code": "EE", "label": "Tallinn, EE"},
+      "timestamp": "2026-12-06T12:00:00Z",
+      "ingested_at": "2026-12-06T12:15:00Z",
+      "freshness": {
+        "fetched_at": "2026-12-06T12:15:00Z",
+        "source_lag": "PT15M",
+        "status": "live",
+        "next_poll": "2026-12-06T12:30:00Z"
+      },
+      "raw_data": {"EventCode": "140", "GoldsteinScale": -5.8},
+      "frameworks": [],
+      "metadata": {
+        "external_id": "demo-gdelt-002",
+        "goldstein_scale": -5.8,
+        "cameo_code": "140",
+        "country_code": "EE",
+        "sector": "logistics",
+        "tags": {"indicator_id": "P-02"}
+      }
+    },
+    {
+      "id": "demo-95-cyb-001",
+      "source": "nvd",
+      "source_grade": "A",
+      "domain": "cyber",
+      "event_type": "CVE",
+      "title": "CVE-2026-4102: Remote Code Execution in BalticGrid Logistics Telemetry Gateway",
+      "summary": "Critical unauthenticated RCE vulnerability (CVSS 9.8) in edge telemetry gateways deployed across European port and rail logistics networks.",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-4102",
+      "entities": [
+        {"type": "cve", "value": "CVE-2026-4102", "confidence": 1.0, "source": "nvd"},
+        {"type": "org", "value": "BalticGrid", "confidence": 0.95, "source": "nvd"},
+        {"type": "sector", "value": "logistics", "confidence": 0.9, "source": "nvd"},
+        {"type": "country", "value": "EE", "confidence": 0.88, "source": "nvd"}
+      ],
+      "location": {"lat": 59.437, "lon": 24.7536, "country_code": "EE", "label": "Tallinn, EE"},
+      "timestamp": "2026-12-06T22:00:00Z",
+      "ingested_at": "2026-12-06T22:10:00Z",
+      "freshness": {
+        "fetched_at": "2026-12-06T22:10:00Z",
+        "source_lag": "PT10M",
+        "status": "live",
+        "next_poll": "2026-12-06T22:25:00Z"
+      },
+      "raw_data": {"cve_id": "CVE-2026-4102", "cvss_v31": 9.8},
+      "frameworks": [
+        {
+          "framework": "ATT&CK",
+          "technique_id": "T1190",
+          "technique_name": "Exploit Public-Facing Application",
+          "tactic": "Initial Access",
+          "confidence": 0.95
+        }
+      ],
+      "metadata": {
+        "external_id": "CVE-2026-4102",
+        "cvss_score": 9.8,
+        "kev_listed": true,
+        "sector": "logistics",
+        "tags": {"indicator_id": "C-03"}
+      }
+    },
+    {
+      "id": "demo-95-cyb-002",
+      "source": "cisa_kev",
+      "source_grade": "A",
+      "domain": "cyber",
+      "event_type": "KEV",
+      "title": "CISA KEV Urgent: Active Probing & Exploitation of CVE-2026-4102 Against Logistics",
+      "summary": "Active scanning and exploitation of CVE-2026-4102 observed targeting Baltic port logistics and energy telemetry gateways.",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "entities": [
+        {"type": "cve", "value": "CVE-2026-4102", "confidence": 1.0, "source": "cisa_kev"},
+        {"type": "org", "value": "BalticGrid", "confidence": 0.95, "source": "cisa_kev"},
+        {"type": "sector", "value": "logistics", "confidence": 0.95, "source": "cisa_kev"},
+        {"type": "country", "value": "EE", "confidence": 0.9, "source": "cisa_kev"}
+      ],
+      "location": {"lat": 59.437, "lon": 24.7536, "country_code": "EE", "label": "Tallinn, EE"},
+      "timestamp": "2026-12-07T10:00:00Z",
+      "ingested_at": "2026-12-07T10:05:00Z",
+      "freshness": {
+        "fetched_at": "2026-12-07T10:05:00Z",
+        "source_lag": "PT5M",
+        "status": "live",
+        "next_poll": "2026-12-07T10:20:00Z"
+      },
+      "raw_data": {"cveID": "CVE-2026-4102"},
+      "frameworks": [
+        {
+          "framework": "ATT&CK",
+          "technique_id": "T1486",
+          "technique_name": "Data Encrypted for Impact",
+          "tactic": "Impact",
+          "confidence": 0.85
+        }
+      ],
+      "metadata": {
+        "external_id": "KEV-2026-4102",
+        "cvss_score": 9.8,
+        "kev_listed": true,
+        "sector": "logistics",
+        "tags": {"indicator_id": "C-01"}
+      }
+    },
+    {
+      "id": "demo-95-gov-001",
+      "source": "gov_cert_eu",
+      "source_grade": "A",
+      "domain": "government",
+      "event_type": "cert_advisory",
+      "title": "CERT-EU Advisory: Elevate Cyber Defence Posture for Critical Logistics Networks",
+      "summary": "Official CERT-EU bulletin advising operators of Baltic logistics and port infrastructure to patch CVE-2026-4102 immediately.",
+      "url": "https://cert.europa.eu/publications/security-advisories/",
+      "entities": [
+        {"type": "cve", "value": "CVE-2026-4102", "confidence": 1.0, "source": "gov_cert_eu"},
+        {"type": "sector", "value": "logistics", "confidence": 0.95, "source": "gov_cert_eu"},
+        {"type": "country", "value": "EE", "confidence": 0.9, "source": "gov_cert_eu"}
+      ],
+      "location": {"lat": 50.8503, "lon": 4.3517, "country_code": "BE", "label": "Brussels, BE"},
+      "timestamp": "2026-12-07T11:00:00Z",
+      "ingested_at": "2026-12-07T11:10:00Z",
+      "freshness": {
+        "fetched_at": "2026-12-07T11:10:00Z",
+        "source_lag": "PT10M",
+        "status": "live",
+        "next_poll": "2026-12-07T11:25:00Z"
+      },
+      "raw_data": {"advisory_id": "CERT-EU-2026-088"},
+      "frameworks": [],
+      "metadata": {
+        "external_id": "CERT-EU-2026-088",
+        "sector": "logistics",
+        "tags": {"indicator_id": "CD-01"}
+      }
+    },
+    {
+      "id": "demo-95-info-001",
+      "source": "gdelt_gkg",
+      "source_grade": "B",
+      "domain": "info_ops",
+      "event_type": "narrative_shift",
+      "title": "GDELT GKG: Coordinated Disinformation Campaign Targeting Baltic Port Reliability",
+      "summary": "Sharp negative tone shift (-7.4) across regional media outlets amplifying fabricated port closure and grid instability narratives.",
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=baltic+port+disinformation",
+      "entities": [
+        {"type": "country", "value": "EE", "confidence": 0.95, "source": "gdelt_gkg"},
+        {"type": "sector", "value": "logistics", "confidence": 0.92, "source": "gdelt_gkg"},
+        {"type": "org", "value": "BalticGrid", "confidence": 0.88, "source": "gdelt_gkg"}
+      ],
+      "location": {"lat": 59.437, "lon": 24.7536, "country_code": "EE", "label": "Tallinn, EE"},
+      "timestamp": "2026-12-07T14:00:00Z",
+      "ingested_at": "2026-12-07T14:15:00Z",
+      "freshness": {
+        "fetched_at": "2026-12-07T14:15:00Z",
+        "source_lag": "PT15M",
+        "status": "live",
+        "next_poll": "2026-12-07T14:30:00Z"
+      },
+      "raw_data": {"tone": -7.4, "themes": ["DISINFORMATION", "MARITIME_INFRASTRUCTURE"]},
+      "frameworks": [
+        {
+          "framework": "DISARM",
+          "technique_id": "T0049",
+          "technique_name": "Flood Information Space",
+          "tactic": "Maximize Exposure",
+          "confidence": 0.88
+        }
+      ],
+      "metadata": {
+        "external_id": "demo-gkg-001",
+        "tone": -7.4,
+        "themes": ["DISINFORMATION", "MARITIME_INFRASTRUCTURE"],
+        "sector": "logistics",
+        "tags": {"indicator_id": "I-01"}
+      }
+    },
+    {
+      "id": "demo-95-soc-001",
+      "source": "hackernews",
+      "source_grade": "C",
+      "domain": "social",
+      "event_type": "social_chatter",
+      "title": "Social Media Uptick: Narrative Seeding & Recruitment Chatter on Logistics Disruptions",
+      "summary": "Unverified social posts and forum threads discussing BalticGrid telemetry vulnerabilities and coordinated logistics disruption.",
+      "url": "https://news.ycombinator.com/item?id=42999001",
+      "entities": [
+        {"type": "cve", "value": "CVE-2026-4102", "confidence": 0.85, "source": "hackernews"},
+        {"type": "org", "value": "BalticGrid", "confidence": 0.85, "source": "hackernews"},
+        {"type": "sector", "value": "logistics", "confidence": 0.85, "source": "hackernews"}
+      ],
+      "location": {"lat": 59.437, "lon": 24.7536, "country_code": "EE", "label": "Tallinn, EE"},
+      "timestamp": "2026-12-07T20:00:00Z",
+      "ingested_at": "2026-12-07T20:05:00Z",
+      "freshness": {
+        "fetched_at": "2026-12-07T20:05:00Z",
+        "source_lag": "PT5M",
+        "status": "live",
+        "next_poll": "2026-12-07T20:35:00Z"
+      },
+      "raw_data": {"score": 142},
+      "frameworks": [],
+      "metadata": {
+        "external_id": "hn-demo-42999001",
+        "score": 142,
+        "tone": 2.5,
+        "sector": "logistics",
+        "tags": {"indicator_id": "I-03"}
+      }
+    },
+    {
+      "id": "demo-95-fin-001",
+      "source": "market_telemetry",
+      "source_grade": "B",
+      "domain": "financial",
+      "event_type": "market_anomaly",
+      "title": "Unusual Defence & Maritime Logistics Equity Volume Ahead of Regional Disruption",
+      "summary": "Abnormal options and equity volume spikes observed in European defence and Baltic logistics insurers.",
+      "url": "https://www.londonstockexchange.com/news",
+      "entities": [
+        {"type": "sector", "value": "logistics", "confidence": 0.92, "source": "market_telemetry"},
+        {"type": "country", "value": "EE", "confidence": 0.85, "source": "market_telemetry"},
+        {"type": "org", "value": "BalticGrid", "confidence": 0.82, "source": "market_telemetry"}
+      ],
+      "location": {"lat": 51.5072, "lon": -0.1276, "country_code": "GB", "label": "London, GB"},
+      "timestamp": "2026-12-07T12:00:00Z",
+      "ingested_at": "2026-12-07T12:05:00Z",
+      "freshness": {
+        "fetched_at": "2026-12-07T12:05:00Z",
+        "source_lag": "PT5M",
+        "status": "live",
+        "next_poll": "2026-12-07T13:05:00Z"
+      },
+      "raw_data": {"volume_zscore": 3.4},
+      "frameworks": [],
+      "metadata": {
+        "external_id": "fin-demo-001",
+        "sector": "logistics",
+        "tags": {"indicator_id": "E-02"}
+      }
+    }
+  ]
+}
