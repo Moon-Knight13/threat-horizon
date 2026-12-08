@@ -57,11 +57,13 @@ class CISAKEVAdapter(BaseAdapter):
         feed_url: str = DEFAULT_KEV_FEED_URL,
         timeout: float = 30.0,
         client: httpx.AsyncClient | None = None,
+        max_records: int | None = None,
     ) -> None:
         super().__init__()
         self.feed_url = feed_url
         self._timeout = timeout
         self._client = client
+        self._max_records = max_records
 
     async def fetch(self) -> list[RawEvent]:
         """Fetch the current CISA KEV catalog and return raw vulnerability entries."""
@@ -93,7 +95,11 @@ class CISAKEVAdapter(BaseAdapter):
                 retryable=False,
             )
 
-        return [item for item in payload["vulnerabilities"] if isinstance(item, dict)]
+        records = [item for item in payload["vulnerabilities"] if isinstance(item, dict)]
+        records.sort(key=lambda item: str(item.get("dateAdded") or ""), reverse=True)
+        if self._max_records is not None:
+            return records[: self._max_records]
+        return records
 
     async def _get_feed_response(self) -> httpx.Response:
         try:
