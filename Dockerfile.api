@@ -18,4 +18,4 @@ USER appuser
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "uvicorn threat_horizon.api.health:app --host 0.0.0.0 --port ${PORT:-8080}"]
+CMD ["sh", "-c", "uvicorn threat_horizon.api.app:app --host 0.0.0.0 --port ${PORT:-8080}"]
