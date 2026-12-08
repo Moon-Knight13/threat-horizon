@@ -127,7 +127,10 @@ class GDELTEventsAdapter(BaseAdapter):
             if self._client is not None:
                 response = await self._client.get(url, timeout=self._timeout_seconds)
             else:
-                async with httpx.AsyncClient(timeout=self._timeout_seconds) as client:
+                async with httpx.AsyncClient(
+                    timeout=self._timeout_seconds,
+                    follow_redirects=True,
+                ) as client:
                     response = await client.get(url)
             response.raise_for_status()
             return response
