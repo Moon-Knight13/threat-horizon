@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 from collections import Counter
@@ -16,13 +17,17 @@ from threat_horizon.engine.countermeasures import (
     CountermeasureCard,
     recommend_countermeasures_for_cluster,
 )
+from threat_horizon.engine.demo import DEFAULT_SCENARIO_PATH, load_demo_scenario
 from threat_horizon.engine.iw.engine import IWEvaluationResult, evaluate_iw_cycle
 from threat_horizon.engine.narratives import NarrativeSuggestion, suggest_narratives
 from threat_horizon.engine.triangulation.contradiction import detect_contradictions
 from threat_horizon.engine.triangulation.scorer import triangulate
-from threat_horizon.models.cluster import ThreatCluster
+from threat_horizon.models.cluster import PersonalRelevance, ThreatCluster
 from threat_horizon.models.enums import WarningLevel
 from threat_horizon.models.event import UnifiedEvent
+from threat_horizon.relevance.career import CareerSignalResult, detect_career_signals
+from threat_horizon.relevance.profile import load_profile
+from threat_horizon.relevance.scorer import score_relevance
 
 logger = logging.getLogger(__name__)
 
@@ -34,13 +39,21 @@ _LEVEL_ORDER: dict[WarningLevel, int] = {
 }
 
 
+def _resolve_origin(*, is_live: bool, feed_mode: str) -> str:
+    """Resolve canonical provenance origin string for the current feed mode."""
+    if feed_mode == "replay":
+        return "simulated"
+    return "live" if is_live else "fixture"
+
+
 def _build_source_summary(
     events: Sequence[UnifiedEvent],
     *,
     is_live: bool = False,
+    origin: str | None = None,
 ) -> list[dict[str, Any]]:
     """Aggregate event counts and lineage metadata per (source, domain, source_grade)."""
-    origin = "live" if is_live else "fixture"
+    resolved_origin = origin if origin is not None else ("live" if is_live else "fixture")
     grouped: dict[tuple[str, str, str], dict[str, Any]] = {}
     for ev in events:
         key = (ev.source, ev.domain.value, ev.source_grade.value)
@@ -53,7 +66,7 @@ def _build_source_summary(
                 "count": 0,
                 "sample_urls": [],
                 "latest_timestamp": ev.timestamp,
-                "origin": origin,
+                "origin": resolved_origin,
             }
             grouped[key] = entry
         entry["count"] = int(entry["count"]) + 1
@@ -179,6 +192,7 @@ def _build_triangulation_proofs(
     events: Sequence[UnifiedEvent],
     *,
     limit: int = 10,
+    origin: str = "fixture",
 ) -> list[dict[str, Any]]:
     """Build triangulation proof cards prioritizing corroborated multi-source/domain clusters."""
     events_by_id = {ev.id: ev for ev in events}
@@ -233,6 +247,7 @@ def _build_triangulation_proofs(
                 "contradiction_flag": cluster.triangulation.contradiction_bonus > 0.0,
                 "analyst_review": cluster.triangulation.analyst_review,
                 "is_corroborated": is_corroborated,
+                "origin": origin,
                 "_domain_count": len(unique_domains),
                 "_source_count": len(unique_sources),
             }
@@ -323,37 +338,119 @@ def _build_iw_evidence(
     return evidence
 
 
+def _compute_personal_intelligence(
+    clusters: list[ThreatCluster],
+    events: Sequence[UnifiedEvent],
+) -> tuple[list[ThreatCluster], PersonalRelevance | None, CareerSignalResult | None, int]:
+    """Compute PersonalRelevance and CareerSignalResult when a local profile.yaml exists."""
+    profile = load_profile()
+    if profile is None:
+        return clusters, None, None, len(clusters)
+
+    career_result = detect_career_signals(events, profile=profile)
+    scored_clusters: list[ThreatCluster] = []
+    affected_sectors: list[str] = []
+    affected_skills: list[str] = []
+    tech_exposure: list[str] = []
+    action_items: list[str] = []
+    homelab_risk: str | None = None
+    relevant_count = 0
+
+    for cluster in clusters:
+        personal = cluster.personal
+        if personal is None:
+            personal = score_relevance(cluster, profile, events=events)
+        updated = cluster.model_copy(deep=True)
+        updated.personal = personal
+        scored_clusters.append(updated)
+
+        if personal is None:
+            continue
+        if (
+            personal.affected_sectors
+            or personal.affected_skills
+            or personal.tech_exposure
+            or personal.homelab_risk
+        ):
+            relevant_count += 1
+        for s in personal.affected_sectors:
+            if s not in affected_sectors:
+                affected_sectors.append(s)
+        for sk in personal.affected_skills:
+            if sk not in affected_skills:
+                affected_skills.append(sk)
+        for tech in personal.tech_exposure:
+            if tech not in tech_exposure:
+                tech_exposure.append(tech)
+        for act in personal.action_items:
+            if act not in action_items:
+                action_items.append(act)
+        if homelab_risk is None and personal.homelab_risk:
+            homelab_risk = personal.homelab_risk
+
+    aggregate_relevance: PersonalRelevance | None = None
+    if scored_clusters or career_result.career_signal:
+        aggregate_relevance = PersonalRelevance(
+            affected_sectors=affected_sectors,
+            affected_skills=affected_skills,
+            career_signal=career_result.career_signal,
+            homelab_risk=homelab_risk,
+            tech_exposure=tech_exposure,
+            action_items=action_items,
+        )
+
+    return scored_clusters, aggregate_relevance, career_result, relevant_count
+
+
 def _build_dashboard_payload(
     *,
     events: list[UnifiedEvent],
     clusters: list[ThreatCluster],
     warnings: dict[str, Any],
     is_live: bool,
+    feed_mode: str = "live",
+    origin: str | None = None,
+    scenario_snapshots: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Assemble the complete dashboard payload dictionary."""
-    narratives: list[NarrativeSuggestion] = suggest_narratives(clusters, top_n=5)
-    countermeasures: list[CountermeasureCard] = _collect_countermeasures(clusters, events)
-    source_summary = _build_source_summary(events, is_live=is_live)
+    resolved_origin = (
+        origin if origin is not None else _resolve_origin(is_live=is_live, feed_mode=feed_mode)
+    )
+    scored_clusters, relevance, career_result, relevant_count = _compute_personal_intelligence(
+        clusters,
+        events,
+    )
+    narratives: list[NarrativeSuggestion] = suggest_narratives(scored_clusters, top_n=5)
+    countermeasures: list[CountermeasureCard] = _collect_countermeasures(scored_clusters, events)
+    source_summary = _build_source_summary(events, is_live=is_live, origin=resolved_origin)
     timeline = _build_timeline(events)
-    all_proofs = _build_triangulation_proofs(clusters, events, limit=len(clusters) or 10)
-    noise_reduction = _build_noise_reduction(events, all_proofs, len(clusters))
-    iw_evidence = _build_iw_evidence(clusters, events, warnings)
+    all_proofs = _build_triangulation_proofs(
+        scored_clusters,
+        events,
+        limit=len(scored_clusters) or 10,
+        origin=resolved_origin,
+    )
+    noise_reduction = _build_noise_reduction(events, all_proofs, len(scored_clusters))
+    iw_evidence = _build_iw_evidence(scored_clusters, events, warnings)
 
     return {
         "events": events,
-        "clusters": clusters,
+        "clusters": scored_clusters,
         "warnings": warnings,
-        "relevance": None,
-        "career_result": None,
-        "relevant_clusters": len(clusters),
+        "relevance": relevance,
+        "career_result": career_result,
+        "relevant_clusters": relevant_count,
         "homelab_cves": sum(
             1
-            for cluster in clusters
+            for cluster in scored_clusters
             if cluster.personal is not None and cluster.personal.homelab_risk
         ),
-        "exposure_gbp": f"£{len(clusters) * 25000:,}",
-        "imposed_cost": str(len(clusters) * 10),
+        "exposure_gbp": f"£{len(scored_clusters) * 25000:,}",
+        "imposed_cost": str(len(scored_clusters) * 10),
         "is_live": is_live,
+        "feed_mode": feed_mode,
+        "origin": resolved_origin,
+        "scenario_snapshots": list(scenario_snapshots) if scenario_snapshots else [],
         "source_summary": source_summary,
         "narratives": narratives,
         "countermeasures": countermeasures,
@@ -434,11 +531,62 @@ def _fetch_api_dashboard_data(api_url: str) -> dict[str, Any]:
         clusters=clusters,
         warnings=warnings,
         is_live=True,
+        feed_mode="live",
+        origin="live",
     )
 
 
-def load_dashboard_data(api_url: str | None = None) -> dict[str, Any]:
-    """Load dashboard data from API if configured and reachable, else fixture fallback."""
+def _load_scenario_snapshots() -> list[dict[str, Any]]:
+    """Read T-48h/T-0/T+24h narrative snapshots from judge_demo_scenario.json if present."""
+    if not DEFAULT_SCENARIO_PATH.is_file():
+        return []
+    raw = json.loads(DEFAULT_SCENARIO_PATH.read_text(encoding="utf-8"))
+    snapshots = raw.get("narrative_snapshots", []) if isinstance(raw, dict) else []
+    return list(snapshots) if isinstance(snapshots, list) else []
+
+
+def load_replay_dashboard_data() -> dict[str, Any]:
+    """Load Historical Replay (Golden Thread) scenario data strictly isolated from live feeds."""
+    events: list[UnifiedEvent] = load_demo_scenario()
+    clusters: list[ThreatCluster] = correlate(events) if events else []
+    if clusters:
+        clusters = _score_clusters(clusters, events)
+
+    warnings: dict[str, Any] = {}
+    if clusters:
+        iw_result = evaluate_iw_cycle(clusters, events)
+        for cluster in clusters:
+            cluster_warnings = iw_result.warnings_by_cluster.get(cluster.id, [])
+            cluster.warnings = cluster_warnings
+            firing = [w.level for w in cluster_warnings if w.status == "firing"]
+            if firing:
+                cluster.warning_level = max(firing, key=lambda lvl: _LEVEL_ORDER[lvl])
+        warnings = _normalize_iw_warnings(iw_result)
+
+    return _build_dashboard_payload(
+        events=events,
+        clusters=clusters,
+        warnings=warnings,
+        is_live=False,
+        feed_mode="replay",
+        origin="simulated",
+        scenario_snapshots=_load_scenario_snapshots(),
+    )
+
+
+def load_dashboard_data(
+    api_url: str | None = None,
+    *,
+    feed_mode: str = "live",
+) -> dict[str, Any]:
+    """Load dashboard data for ``feed_mode`` ('live' or 'replay') with strict isolation."""
+    if feed_mode not in {"live", "replay"}:
+        msg = f"Unsupported feed_mode: {feed_mode!r}. Expected 'live' or 'replay'."
+        raise ValueError(msg)
+
+    if feed_mode == "replay":
+        return load_replay_dashboard_data()
+
     resolved_url = (
         api_url
         or os.environ.get("THREAT_HORIZON_API_URL", "")

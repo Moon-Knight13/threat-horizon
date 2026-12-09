@@ -5,13 +5,19 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock, patch
 
+import pytest
+
+from threat_horizon.dashboard.app import main as app_main
+from threat_horizon.dashboard.app import trigger_live_refresh
 from threat_horizon.dashboard.data import (
     load_dashboard_data,
     load_fixture_dashboard_data,
 )
-from threat_horizon.models.cluster import ThreatCluster, TriangulationScore
+from threat_horizon.models.cluster import PersonalRelevance, ThreatCluster, TriangulationScore
 from threat_horizon.models.enums import Domain, SourceGrade, WarningLevel
 from threat_horizon.models.event import Entity, EventFreshness, FrameworkMapping, UnifiedEvent
+from threat_horizon.relevance.career import CareerSignalResult
+from threat_horizon.relevance.profile import PersonalProfile
 
 
 def _make_event(event_id: str, *, offset_hours: int = 0) -> UnifiedEvent:
@@ -486,3 +492,275 @@ class TestApiDashboardData:
             "evidence_cluster_ids",
             "evidence_urls",
         }.issubset(iw_evidence[0].keys())
+
+
+class TestFeedModeIsolationAndRelevance:
+    """Tests for strict Live vs Historical Replay isolation, origin, and personal relevance."""
+
+    def test_live_mode_never_includes_replay_events_and_sets_fixture_origin(self) -> None:
+        data = load_dashboard_data(feed_mode="live")
+
+        assert data["feed_mode"] == "live"
+        assert data["is_live"] is False
+        assert data["origin"] == "fixture"
+        assert not any(ev.id.startswith("demo-") for ev in data["events"])
+        assert all(s["origin"] == "fixture" for s in data["source_summary"])
+        assert all(p["origin"] == "fixture" for p in data["triangulation_proofs"])
+
+    def test_live_api_mode_propagates_live_origin_to_proofs(self) -> None:
+        ev1 = _make_event("api-live-1", offset_hours=0)
+        cluster = ThreatCluster(
+            id="cl-api-live",
+            events=[ev1.id],
+            entities=[Entity(type="cve", value="CVE-2024-1709", confidence=1.0)],
+            domains=[Domain.CYBER],
+            triangulation=TriangulationScore(
+                source_independence=0.5,
+                domain_spread=0.33,
+                temporal_coherence=1.0,
+                contradiction_bonus=0.0,
+                grade_weight=1.0,
+                confidence=0.6,
+                importance="elevated",
+            ),
+            created_at=ev1.timestamp,
+            updated_at=ev1.timestamp,
+        )
+
+        def _fake_get(url: str) -> MagicMock:
+            resp = MagicMock()
+            resp.raise_for_status.return_value = None
+            if "/events" in url:
+                resp.json.return_value = {"items": [ev1.model_dump(mode="json")], "total": 1}
+            elif "/clusters" in url:
+                resp.json.return_value = {"items": [cluster.model_dump(mode="json")], "total": 1}
+            elif "/warnings" in url:
+                resp.json.return_value = {
+                    "domain_warning_levels": {},
+                    "cross_domain_escalation": False,
+                }
+            return resp
+
+        mock_client = MagicMock()
+        mock_client.__enter__.return_value = mock_client
+        mock_client.__exit__.return_value = False
+        mock_client.get.side_effect = _fake_get
+
+        with patch("threat_horizon.dashboard.data.httpx.Client", return_value=mock_client):
+            data = load_dashboard_data(api_url="http://localhost:8080", feed_mode="live")
+
+        assert data["feed_mode"] == "live"
+        assert data["is_live"] is True
+        assert data["origin"] == "live"
+        assert all(p["origin"] == "live" for p in data["triangulation_proofs"])
+
+    def test_replay_mode_loads_demo_scenario_without_hitting_api(self) -> None:
+        with patch(
+            "threat_horizon.dashboard.data.httpx.Client",
+            side_effect=AssertionError("API must not be called"),
+        ):
+            data = load_dashboard_data(api_url="http://localhost:8080", feed_mode="replay")
+
+        assert data["feed_mode"] == "replay"
+        assert data["is_live"] is False
+        assert data["origin"] == "simulated"
+        assert len(data["events"]) >= 10
+        assert all(ev.metadata.tags.get("origin") == "simulated" for ev in data["events"])
+        assert all(s["origin"] == "simulated" for s in data["source_summary"])
+        assert all(p["origin"] == "simulated" for p in data["triangulation_proofs"])
+        assert len(data.get("scenario_snapshots", [])) == 3
+
+    def test_invalid_feed_mode_raises_value_error(self) -> None:
+        with pytest.raises(ValueError, match="feed_mode"):
+            load_dashboard_data(feed_mode="blended")
+
+    def test_personal_relevance_and_career_signals_computed_when_profile_present(self) -> None:
+        profile = PersonalProfile(
+            sectors=["logistics"],
+            skills=["python", "kubernetes"],
+            technologies=["BalticGrid"],
+            homelab=["BalticGrid"],
+            career_keywords=["kubernetes", "security"],
+        )
+        with patch("threat_horizon.dashboard.data.load_profile", return_value=profile):
+            data = load_dashboard_data(feed_mode="replay")
+
+        assert isinstance(data["relevance"], PersonalRelevance)
+        assert isinstance(data["career_result"], CareerSignalResult)
+        assert any(c.personal is not None for c in data["clusters"])
+
+
+class TestAppApiUrlParityAndReplayCTA:
+    """Tests for THREAT_HORIZON_API_URL parity and Live vs Replay CTA in app.py."""
+
+    def test_trigger_live_refresh_honours_threat_horizon_api_url(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("API_URL", raising=False)
+        monkeypatch.setenv("THREAT_HORIZON_API_URL", "https://th-api.example.com/")
+        mock_resp = MagicMock()
+        mock_resp.raise_for_status.return_value = None
+        mock_resp.json.return_value = {"events_ingested": 5, "cluster_count": 2}
+
+        with patch("threat_horizon.dashboard.app.httpx.post", return_value=mock_resp) as mock_post:
+            result = trigger_live_refresh()
+
+        mock_post.assert_called_once_with("https://th-api.example.com/refresh", timeout=60.0)
+        assert result == {"events_ingested": 5, "cluster_count": 2}
+
+    def test_main_enables_refresh_when_only_threat_horizon_api_url_set(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("API_URL", raising=False)
+        monkeypatch.setenv("THREAT_HORIZON_API_URL", "https://th-api.example.com")
+
+        sidebar_buttons: list[str] = []
+
+        class _Sidebar:
+            def title(self, text: str) -> None:
+                return None
+
+            def caption(self, text: str) -> None:
+                return None
+
+            def markdown(self, text: str, **kwargs: object) -> None:
+                return None
+
+            def radio(
+                self,
+                label: str,
+                options: list[str],
+                index: int = 0,
+                **kwargs: object,
+            ) -> str:
+                return options[index]
+
+            def button(self, label: str, **kwargs: object) -> bool:
+                sidebar_buttons.append(label)
+                return False
+
+        class _St:
+            query_params: dict[str, object] = {}
+            session_state: dict[str, object] = {}
+            sidebar = _Sidebar()
+
+            def set_page_config(self, **kwargs: object) -> None:
+                return None
+
+            def markdown(self, body: str, **kwargs: object) -> None:
+                return None
+
+            def title(self, body: str) -> None:
+                return None
+
+            def subheader(self, body: str) -> None:
+                return None
+
+            def caption(self, body: str) -> None:
+                return None
+
+            def info(self, body: str) -> None:
+                return None
+
+            def warning(self, body: str) -> None:
+                return None
+
+            def metric(self, label: str, value: object, **kwargs: object) -> None:
+                return None
+
+            def button(self, label: str, **kwargs: object) -> bool:
+                return False
+
+            def columns(self, spec: object) -> list[MagicMock]:
+                count = spec if isinstance(spec, int) else len(spec)  # type: ignore[arg-type]
+                return [MagicMock() for _ in range(count)]
+
+            def tabs(self, names: list[str]) -> list[MagicMock]:
+                return [MagicMock() for _ in names]
+
+        app_main(st_module=_St(), data={"is_live": True, "feed_mode": "live"})
+        assert "Refresh Live OSINT" in sidebar_buttons
+
+    def test_main_defaults_to_live_and_cta_switches_to_replay(self) -> None:
+        warnings_shown: list[str] = []
+        main_buttons: list[str] = []
+
+        class _Sidebar:
+            def title(self, text: str) -> None:
+                return None
+
+            def caption(self, text: str) -> None:
+                return None
+
+            def markdown(self, text: str, **kwargs: object) -> None:
+                return None
+
+            def radio(
+                self,
+                label: str,
+                options: list[str],
+                index: int = 0,
+                **kwargs: object,
+            ) -> str:
+                return options[index]
+
+            def button(self, label: str, **kwargs: object) -> bool:
+                return False
+
+        class _St:
+            query_params: dict[str, object] = {}
+            session_state: dict[str, object] = {}
+            sidebar = _Sidebar()
+
+            def set_page_config(self, **kwargs: object) -> None:
+                return None
+
+            def markdown(self, body: str, **kwargs: object) -> None:
+                return None
+
+            def title(self, body: str) -> None:
+                return None
+
+            def subheader(self, body: str) -> None:
+                return None
+
+            def caption(self, body: str) -> None:
+                return None
+
+            def info(self, body: str) -> None:
+                return None
+
+            def warning(self, body: str) -> None:
+                warnings_shown.append(body)
+
+            def metric(self, label: str, value: object, **kwargs: object) -> None:
+                return None
+
+            def button(self, label: str, **kwargs: object) -> bool:
+                main_buttons.append(label)
+                return label == "Run Historical Replay (Golden Thread)"
+
+            def pydeck_chart(self, *args: object, **kwargs: object) -> None:
+                return None
+
+            def columns(self, spec: object) -> list[MagicMock]:
+                count = spec if isinstance(spec, int) else len(spec)  # type: ignore[arg-type]
+                return [MagicMock() for _ in range(count)]
+
+            def tabs(self, names: list[str]) -> list[MagicMock]:
+                return [MagicMock() for _ in names]
+
+        st = _St()
+        with patch(
+            "threat_horizon.dashboard.app.load_dashboard_data",
+            side_effect=lambda api_url=None, *, feed_mode="live": {
+                "is_live": False,
+                "feed_mode": feed_mode,
+                "origin": "simulated" if feed_mode == "replay" else "fixture",
+            },
+        ) as mock_load:
+            app_main(st_module=st)
+
+        assert "Run Historical Replay (Golden Thread)" in main_buttons
+        mock_load.assert_called_with(feed_mode="replay")
+        assert any("EXERCISE MODE: HISTORICAL REPLAY" in w for w in warnings_shown)
