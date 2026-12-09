@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import importlib.metadata
 from dataclasses import dataclass, field
 from typing import Any
 
 import pytest
 
-from threat_horizon.dashboard.app import get_space_from_query_params, main
+from threat_horizon.dashboard.app import get_app_version, get_space_from_query_params, main
 from threat_horizon.dashboard.spaces import (
     business_space,
     defence_space,
@@ -199,3 +200,49 @@ class TestSpaceLayouts:
             st = FakeStreamlit()
             theme = render_space(space, st_module=st)
             assert theme.space == space
+
+
+class TestDashboardVersionAndFooter:
+    def test_get_app_version_prefers_threat_horizon_version_env(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("THREAT_HORIZON_VERSION", "v1.2.3")
+        monkeypatch.setenv("APP_VERSION", "v0.0.1")
+        assert get_app_version() == "v1.2.3"
+
+    def test_get_app_version_uses_app_version_env_fallback(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("THREAT_HORIZON_VERSION", raising=False)
+        monkeypatch.setenv("APP_VERSION", "v0.9.0")
+        assert get_app_version() == "v0.9.0"
+
+    def test_get_app_version_falls_back_to_package_metadata(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("THREAT_HORIZON_VERSION", raising=False)
+        monkeypatch.delenv("APP_VERSION", raising=False)
+        monkeypatch.setattr(importlib.metadata, "version", lambda _pkg: "0.2.2")
+        assert get_app_version() == "v0.2.2"
+
+    def test_get_app_version_handles_missing_package_metadata(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("THREAT_HORIZON_VERSION", raising=False)
+        monkeypatch.delenv("APP_VERSION", raising=False)
+
+        def _raise_not_found(_pkg: str) -> str:
+            raise importlib.metadata.PackageNotFoundError(_pkg)
+
+        monkeypatch.setattr(importlib.metadata, "version", _raise_not_found)
+        assert get_app_version() == "dev"
+
+    def test_sidebar_renders_version_tag_and_github_link(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("THREAT_HORIZON_VERSION", "v0.2.2")
+        st = FakeStreamlit(query_params={"space": "personal"})
+        main(st_module=st)
+        sidebar_text = "\n".join(st.sidebar.captions + st.sidebar.markdowns)
+        assert "v0.2.2" in sidebar_text
+        assert "https://github.com/Moon-Knight13/threat-horizon" in sidebar_text
