@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 
 from threat_horizon.dashboard.components.feedback import render_feedback_widget
+from threat_horizon.dashboard.components.qr_share import render_qr_share_widget
 from threat_horizon.dashboard.data import load_dashboard_data
 from threat_horizon.dashboard.spaces import render_space
 from threat_horizon.dashboard.theme import (
@@ -232,6 +233,11 @@ def main(st_module: Any = None, data: dict[str, Any] | None = None) -> SpaceName
         raw_step = session_state.get("th_v2_replay_step")
         if raw_step is not None:
             replay_step = str(raw_step)
+
+    render_qr_share_widget(
+        space=space.value,
+        st_module=st,
+    )
 
     render_feedback_widget(
         space=space.value,
