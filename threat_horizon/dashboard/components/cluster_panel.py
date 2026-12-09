@@ -7,6 +7,7 @@ from typing import Any
 
 from threat_horizon.dashboard.theme import SpaceName, resolve_space
 from threat_horizon.models.cluster import PersonalRelevance, ThreatCluster
+from threat_horizon.models.event import UnifiedEvent
 
 
 def _resolve_st(st_module: Any) -> Any:
@@ -124,11 +125,160 @@ def render_cluster_panel(
         st.info("Awaiting first correlation cycle...")
         return []
 
-    ranked = rank_clusters(clusters, space=space)
-    st.dataframe(
-        ranked,
-        column_order=("title", "domains", "confidence", "relevance"),
-        use_container_width=True,
-        hide_index=True,
-    )
+    resolved_space = space if isinstance(space, SpaceName) else resolve_space(space)
+    ranked = rank_clusters(clusters, space=resolved_space)
+
+    if resolved_space == SpaceName.PERSONAL:
+        column_order: tuple[str, ...] = (
+            "title",
+            "domains",
+            "warning_level",
+            "confidence",
+            "relevance",
+        )
+    else:
+        column_order = ("title", "domains", "warning_level", "confidence")
+
+    df_kwargs: dict[str, Any] = {
+        "column_order": column_order,
+        "use_container_width": True,
+        "hide_index": True,
+    }
+    column_config_mod = getattr(st, "column_config", None)
+    if column_config_mod is not None and hasattr(column_config_mod, "ProgressColumn"):
+        display_rows = [
+            {**row, "confidence": round(row["confidence"] * 100, 1)} for row in ranked
+        ]
+        df_kwargs["column_config"] = {
+            "confidence": column_config_mod.ProgressColumn(
+                "Confidence",
+                min_value=0,
+                max_value=100,
+                format="%.0f%%",
+            ),
+        }
+    else:
+        display_rows = [
+            {**row, "confidence": f"{round(row['confidence'] * 100)}%"} for row in ranked
+        ]
+
+    st.dataframe(display_rows, **df_kwargs)
     return ranked
+
+
+def _get_field(obj: Any, name: str, default: Any = None) -> Any:
+    """Read an attribute or mapping key uniformly."""
+    if isinstance(obj, Mapping):
+        return obj.get(name, default)
+    return getattr(obj, name, default)
+
+
+def _enum_str(value: Any, default: str = "") -> str:
+    """Return string representation for an enum or scalar value."""
+    if value is None:
+        return default
+    return str(getattr(value, "value", value))
+
+
+def render_cluster_drilldown(
+    cluster: ThreatCluster | Mapping[str, Any] | None,
+    events: Sequence[UnifiedEvent | Mapping[str, Any]],
+    *,
+    st_module: Any = None,
+) -> dict[str, Any]:
+    """Render analyst drill-down showing constituent events, entities, tags, and URLs."""
+    st = _resolve_st(st_module)
+    if cluster is None:
+        st.info("Select a cluster to inspect its constituent events, entities, and source URLs.")
+        return {}
+
+    row = _cluster_to_row(cluster)
+    cluster_event_ids = {str(eid) for eid in (_get_field(cluster, "events") or [])}
+    matched_events = [
+        evt for evt in events if str(_get_field(evt, "id", "")) in cluster_event_ids
+    ]
+
+    st.subheader(f"Cluster Drill-Down: {row['title']}")
+    st.caption(
+        f"Warning Level: {row['warning_level']} · "
+        f"Confidence: {round(row['confidence'] * 100)}% · "
+        f"Domains: {row['domains'] or 'unknown'} · "
+        f"Events: {len(matched_events)}"
+    )
+
+    unique_entities: list[tuple[str, str]] = []
+    seen_entities: set[tuple[str, str]] = set()
+    raw_entity_lists = [_get_field(cluster, "entities") or []] + [
+        _get_field(evt, "entities") or [] for evt in matched_events
+    ]
+    for entity_list in raw_entity_lists:
+        for ent in entity_list:
+            etype = str(_get_field(ent, "type", "")).strip()
+            evalue = str(_get_field(ent, "value", "")).strip()
+            if evalue and (etype, evalue) not in seen_entities:
+                seen_entities.add((etype, evalue))
+                unique_entities.append((etype, evalue))
+
+    formatted_entities = [
+        f"{etype}: {evalue}" if etype else evalue for etype, evalue in unique_entities
+    ]
+    if formatted_entities:
+        st.markdown("**Entities:** " + " · ".join(f"`{item}`" for item in formatted_entities))
+    else:
+        st.caption("No entities extracted.")
+
+    unique_frameworks: list[tuple[str, str, str | None]] = []
+    seen_frameworks: set[tuple[str, str]] = set()
+    for evt in matched_events:
+        for fw in _get_field(evt, "frameworks") or []:
+            fw_name = str(_get_field(fw, "framework", "")).strip()
+            tech_id = str(_get_field(fw, "technique_id", "")).strip()
+            tech_name = _get_field(fw, "technique_name")
+            if fw_name and tech_id and (fw_name, tech_id) not in seen_frameworks:
+                seen_frameworks.add((fw_name, tech_id))
+                unique_frameworks.append(
+                    (fw_name, tech_id, str(tech_name).strip() if tech_name else None)
+                )
+
+    formatted_frameworks = [
+        f"{fw} {tid}" + (f" — {tname}" if tname else "")
+        for fw, tid, tname in unique_frameworks
+    ]
+    if formatted_frameworks:
+        st.markdown(
+            "**ATT&CK / DISARM Tags:** "
+            + " · ".join(f"`{tag}`" for tag in formatted_frameworks)
+        )
+    else:
+        st.caption("No framework tags mapped.")
+
+    urls: list[str] = []
+    if not matched_events:
+        st.info("No constituent events available for this cluster.")
+    else:
+        st.markdown("**Constituent Events & Source Lineage**")
+        for evt in matched_events:
+            grade = _enum_str(_get_field(evt, "source_grade", "C"), "C").upper()
+            source = str(_get_field(evt, "source", "unknown"))
+            domain = _enum_str(_get_field(evt, "domain", "unknown"), "unknown")
+            evt_title = str(_get_field(evt, "title", "Untitled Event"))
+            summary = str(_get_field(evt, "summary", "")).strip()
+            url = _get_field(evt, "url")
+            if isinstance(url, str) and url.strip():
+                clean_url = url.strip()
+                urls.append(clean_url)
+                link_part = f" — [Source Link]({clean_url})"
+            else:
+                link_part = ""
+            st.markdown(f"- **[{grade}]** **{source}** ({domain}): {evt_title}{link_part}")
+            if summary:
+                st.caption(summary)
+
+    return {
+        "cluster_id": row["id"],
+        "title": row["title"],
+        "event_count": len(matched_events),
+        "entities": formatted_entities,
+        "frameworks": formatted_frameworks,
+        "urls": urls,
+    }
