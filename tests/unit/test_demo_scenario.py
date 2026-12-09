@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
+import shutil
+from pathlib import Path
+
 import pytest
 
+from threat_horizon.engine import demo as demo_mod
 from threat_horizon.engine.demo import (
     DEFAULT_SCENARIO_PATH,
     DemoScenarioResult,
     load_demo_scenario,
     run_demo_scenario,
 )
+from threat_horizon.engine.enrichment import keywords as keywords_mod
+from threat_horizon.engine.iw import indicators as indicators_mod
 from threat_horizon.models.enums import WarningLevel
 
 
@@ -82,3 +88,136 @@ class TestGoldenThreadHistoricalAndSnapshots:
             assert isinstance(snap["iw_firing_count"], int)
             assert isinstance(snap["narrative"], str)
             assert snap["narrative"]
+
+
+class TestInstalledDataPathFallback:
+    """Verify data/ resolution when package lives in site-packages and data/ is in CWD or /app."""
+
+    def test_load_demo_scenario_falls_back_to_cwd_data(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        cwd_scenario = tmp_path / "data" / "scenarios" / "judge_demo_scenario.json"
+        cwd_scenario.parent.mkdir(parents=True)
+        shutil.copy2(DEFAULT_SCENARIO_PATH, cwd_scenario)
+
+        fake_file = tmp_path / "site-packages" / "threat_horizon" / "engine" / "demo.py"
+        fake_file.parent.mkdir(parents=True)
+        monkeypatch.setattr(demo_mod, "__file__", str(fake_file))
+        monkeypatch.setattr(
+            demo_mod,
+            "DEFAULT_SCENARIO_PATH",
+            tmp_path / "site-packages" / "data" / "scenarios" / "judge_demo_scenario.json",
+        )
+        monkeypatch.chdir(tmp_path)
+
+        events = load_demo_scenario()
+        assert len(events) >= 8
+
+    def test_load_catalog_falls_back_to_cwd_data(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        cwd_catalog = tmp_path / "data" / "indicators" / "grabo_iw.json"
+        cwd_catalog.parent.mkdir(parents=True)
+        shutil.copy2(indicators_mod.DEFAULT_CATALOG_PATH, cwd_catalog)
+
+        fake_file = (
+            tmp_path / "site-packages" / "threat_horizon" / "engine" / "iw" / "indicators.py"
+        )
+        fake_file.parent.mkdir(parents=True)
+        monkeypatch.setattr(indicators_mod, "__file__", str(fake_file))
+        monkeypatch.setattr(
+            indicators_mod,
+            "DEFAULT_CATALOG_PATH",
+            tmp_path / "site-packages" / "data" / "indicators" / "grabo_iw.json",
+        )
+        monkeypatch.chdir(tmp_path)
+
+        catalog = indicators_mod.load_catalog()
+        assert len(catalog.indicators) > 0
+
+    def test_frameworks_dir_falls_back_to_cwd_data(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        real_frameworks = keywords_mod.FRAMEWORKS_DIR
+        cwd_frameworks = tmp_path / "data" / "frameworks"
+        cwd_frameworks.mkdir(parents=True)
+        shutil.copy2(real_frameworks / "org_names.json", cwd_frameworks / "org_names.json")
+        shutil.copy2(
+            real_frameworks / "sector_keywords.json",
+            cwd_frameworks / "sector_keywords.json",
+        )
+
+        fake_file = (
+            tmp_path
+            / "site-packages"
+            / "threat_horizon"
+            / "engine"
+            / "enrichment"
+            / "keywords.py"
+        )
+        fake_file.parent.mkdir(parents=True)
+        monkeypatch.setattr(keywords_mod, "__file__", str(fake_file))
+        monkeypatch.setattr(
+            keywords_mod,
+            "FRAMEWORKS_DIR",
+            tmp_path / "site-packages" / "data" / "frameworks",
+        )
+        monkeypatch.chdir(tmp_path)
+
+        keywords_mod._load_org_matcher.cache_clear()
+        keywords_mod._load_sector_matcher.cache_clear()
+        try:
+            org_pattern, org_mapping = keywords_mod._load_org_matcher()
+            sector_pattern, sector_mapping = keywords_mod._load_sector_matcher()
+            assert org_pattern is not None
+            assert len(org_mapping) > 0
+            assert sector_pattern is not None
+            assert len(sector_mapping) > 0
+        finally:
+            keywords_mod._load_org_matcher.cache_clear()
+            keywords_mod._load_sector_matcher.cache_clear()
+
+    def test_resolve_data_path_falls_back_to_app_data_and_repo_candidate(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        from threat_horizon.engine import paths as paths_mod
+
+        fake_file = tmp_path / "site-packages" / "threat_horizon" / "engine" / "demo.py"
+        fake_file.parent.mkdir(parents=True)
+        empty_cwd = tmp_path / "empty_cwd"
+        empty_cwd.mkdir()
+        monkeypatch.chdir(empty_cwd)
+
+        fake_app_data = tmp_path / "app" / "data"
+        app_scenario = fake_app_data / "scenarios" / "judge_demo_scenario.json"
+        app_scenario.parent.mkdir(parents=True)
+        shutil.copy2(DEFAULT_SCENARIO_PATH, app_scenario)
+        monkeypatch.setattr(paths_mod, "_DOCKER_DATA_DIR", fake_app_data)
+
+        resolved = paths_mod.resolve_data_path(
+            "scenarios",
+            "judge_demo_scenario.json",
+            anchor=fake_file,
+            parents_up=2,
+        )
+        assert resolved == app_scenario
+
+        # When none exist, returns candidate (a) so errors remain clear.
+        app_scenario.unlink()
+        fallback = paths_mod.resolve_data_path(
+            "scenarios",
+            "judge_demo_scenario.json",
+            anchor=fake_file,
+            parents_up=2,
+        )
+        assert fallback == (
+            fake_file.resolve().parents[2] / "data" / "scenarios" / "judge_demo_scenario.json"
+        )

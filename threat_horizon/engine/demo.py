@@ -12,13 +12,23 @@ from threat_horizon.engine.countermeasures import (
     CountermeasureCard,
     recommend_countermeasures_for_cluster,
 )
+from threat_horizon.engine.paths import resolve_data_path
 from threat_horizon.engine.runner import PipelineCycleResult, run_pipeline_cycle
 from threat_horizon.models.enums import WarningLevel
 from threat_horizon.models.event import UnifiedEvent
 
-DEFAULT_SCENARIO_PATH = (
-    Path(__file__).resolve().parents[2] / "data" / "scenarios" / "judge_demo_scenario.json"
-)
+
+def _resolve_default_scenario_path() -> Path:
+    """Resolve the judge demo scenario JSON across editable and installed layouts."""
+    return resolve_data_path(
+        "scenarios",
+        "judge_demo_scenario.json",
+        anchor=Path(__file__),
+        parents_up=2,
+    )
+
+
+DEFAULT_SCENARIO_PATH = _resolve_default_scenario_path()
 
 
 class DemoStageSummary(BaseModel):
@@ -60,9 +70,18 @@ def _tag_simulated(event: UnifiedEvent) -> UnifiedEvent:
     return event.model_copy(update={"metadata": metadata, "raw_data": raw_data})
 
 
+def _default_scenario_target() -> Path:
+    """Return DEFAULT_SCENARIO_PATH if present, else re-resolve against cwd or /app/data."""
+    return (
+        DEFAULT_SCENARIO_PATH
+        if DEFAULT_SCENARIO_PATH.exists()
+        else _resolve_default_scenario_path()
+    )
+
+
 def load_demo_scenario(path: Path | str | None = None) -> list[UnifiedEvent]:
     """Load and validate events from the pre-seeded judge demo scenario JSON."""
-    target = Path(path) if path is not None else DEFAULT_SCENARIO_PATH
+    target = Path(path) if path is not None else _default_scenario_target()
     raw = json.loads(target.read_text(encoding="utf-8"))
     raw_events = raw.get("events", raw) if isinstance(raw, dict) else raw
     return [_tag_simulated(UnifiedEvent.model_validate(item)) for item in raw_events]
@@ -70,7 +89,7 @@ def load_demo_scenario(path: Path | str | None = None) -> list[UnifiedEvent]:
 
 async def run_demo_scenario(path: Path | str | None = None) -> DemoScenarioResult:
     """Execute the 48h pre-seeded scenario across 3 progressive escalation stages."""
-    target = Path(path) if path is not None else DEFAULT_SCENARIO_PATH
+    target = Path(path) if path is not None else _default_scenario_target()
     raw = json.loads(target.read_text(encoding="utf-8"))
     scenario_id = str(raw.get("scenario_id", "judge-demo-scenario"))
     title = str(raw.get("title", "Multi-Domain Threat Escalation Demo"))
