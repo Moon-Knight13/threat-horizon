@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "threat-horizon"
-version = "0.2.3"
+version = "0.2.4"
 description = "Multi-domain intelligence aggregation engine with source lineage"
 readme = "README.md"
 license = "Apache-2.0"
