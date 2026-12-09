@@ -7,9 +7,16 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+from threat_horizon.engine.paths import resolve_data_path
 from threat_horizon.models.event import Entity, UnifiedEvent
 
-FRAMEWORKS_DIR = Path(__file__).resolve().parents[3] / "data" / "frameworks"
+
+def _resolve_frameworks_dir() -> Path:
+    """Resolve the enrichment frameworks directory across editable and installed layouts."""
+    return resolve_data_path("frameworks", anchor=Path(__file__), parents_up=3)
+
+
+FRAMEWORKS_DIR = _resolve_frameworks_dir()
 
 _CVE_PATTERN = re.compile(r"\bCVE-\d{4}-\d{4,}\b", re.IGNORECASE)
 
@@ -358,7 +365,8 @@ def _load_country_matcher() -> tuple[re.Pattern[str], dict[str, str]]:
 
 @lru_cache(maxsize=1)
 def _load_org_matcher() -> tuple[re.Pattern[str], dict[str, str]]:
-    org_path = FRAMEWORKS_DIR / "org_names.json"
+    frameworks_dir = FRAMEWORKS_DIR if FRAMEWORKS_DIR.exists() else _resolve_frameworks_dir()
+    org_path = frameworks_dir / "org_names.json"
     raw_orgs: list[str] = json.loads(org_path.read_text(encoding="utf-8"))
     mapping: dict[str, str] = {}
     for org in raw_orgs:
@@ -373,7 +381,8 @@ def _load_org_matcher() -> tuple[re.Pattern[str], dict[str, str]]:
 
 @lru_cache(maxsize=1)
 def _load_sector_matcher() -> tuple[re.Pattern[str], dict[str, str]]:
-    sector_path = FRAMEWORKS_DIR / "sector_keywords.json"
+    frameworks_dir = FRAMEWORKS_DIR if FRAMEWORKS_DIR.exists() else _resolve_frameworks_dir()
+    sector_path = frameworks_dir / "sector_keywords.json"
     raw_sectors: dict[str, list[str]] | list[str] = json.loads(
         sector_path.read_text(encoding="utf-8")
     )

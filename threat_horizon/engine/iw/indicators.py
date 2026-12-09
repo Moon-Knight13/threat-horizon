@@ -10,11 +10,21 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from threat_horizon.engine.paths import resolve_data_path
 from threat_horizon.models.cluster import GraboWarning
 
-DEFAULT_CATALOG_PATH = (
-    Path(__file__).resolve().parents[3] / "data" / "indicators" / "grabo_iw.json"
-)
+
+def _resolve_default_catalog_path() -> Path:
+    """Resolve the Grabo I&W catalog JSON across editable and installed layouts."""
+    return resolve_data_path(
+        "indicators",
+        "grabo_iw.json",
+        anchor=Path(__file__),
+        parents_up=3,
+    )
+
+
+DEFAULT_CATALOG_PATH = _resolve_default_catalog_path()
 
 
 def _normalize_ts(ts: datetime) -> datetime:
@@ -63,7 +73,12 @@ class IndicatorCatalog(BaseModel):
 
 def load_catalog(path: Path | str | None = None) -> IndicatorCatalog:
     """Load and validate the Grabo I&W catalog JSON from disk."""
-    target = Path(path) if path is not None else DEFAULT_CATALOG_PATH
+    if path is not None:
+        target = Path(path)
+    elif DEFAULT_CATALOG_PATH.exists():
+        target = DEFAULT_CATALOG_PATH
+    else:
+        target = _resolve_default_catalog_path()
     raw = json.loads(target.read_text(encoding="utf-8"))
     return IndicatorCatalog.model_validate(raw)
 
