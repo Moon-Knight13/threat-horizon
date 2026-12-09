@@ -52,6 +52,9 @@ class FakeCommanderStreamlit:
     bar_charts: list[Any] = field(default_factory=list)
     current_tab: str | None = None
     warnings_by_tab: dict[str, list[str]] = field(default_factory=dict)
+    session_state: dict[str, Any] = field(default_factory=dict)
+    clicked_buttons: set[str] = field(default_factory=set)
+    selected_radio: str | None = None
 
     def title(self, body: str) -> None:
         self.titles.append(body)
@@ -98,7 +101,8 @@ class FakeCommanderStreamlit:
 
     def button(self, label: str, **kwargs: Any) -> bool:
         self.buttons.append(label)
-        return False
+        key = kwargs.get("key")
+        return label in self.clicked_buttons or (key is not None and key in self.clicked_buttons)
 
     def dataframe(self, data: Any, **kwargs: Any) -> None:
         self.dataframes.append(data)
@@ -113,6 +117,11 @@ class FakeCommanderStreamlit:
         return options[0] if options else None
 
     def radio(self, label: str, options: list[Any], **kwargs: Any) -> Any:
+        if self.selected_radio is not None and self.selected_radio in options:
+            return self.selected_radio
+        idx = int(kwargs.get("index", 0)) if options else 0
+        if options and 0 <= idx < len(options):
+            return options[idx]
         return options[0] if options else None
 
 
@@ -285,3 +294,92 @@ class TestCommanderUX:
         defence_space(st_module=st, data=data)
 
         assert any("EXERCISE MODE: HISTORICAL REPLAY" in w for w in st.warnings)
+
+    def test_replay_mode_renders_golden_thread_story_stepper_and_defaults_to_t48h(self) -> None:
+        st = FakeCommanderStreamlit()
+        data = _sample_data()
+        data["feed_mode"] = "replay"
+
+        defence_space(st_module=st, data=data)
+
+        assert st.session_state["th_v2_replay_step"] == "T-48h Early I&W"
+        all_text = "\n".join(st.markdowns + st.infos + st.subheaders + st.captions)
+        assert "Golden Thread Exercise Timeline" in all_text
+        assert "Advance Timeline →" in st.buttons
+        assert "Reset to T-48h" in st.buttons
+        assert "T-48h Early I&W" in all_text
+
+    def test_replay_stepper_advance_and_reset_buttons_cycle_steps(self) -> None:
+        data = _sample_data()
+        data["feed_mode"] = "replay"
+
+        st = FakeCommanderStreamlit(clicked_buttons={"Advance Timeline →"})
+        defence_space(st_module=st, data=data)
+        assert st.session_state["th_v2_replay_step"] == "T-0 Decision Point"
+
+        st.clicked_buttons = {"Advance Timeline →"}
+        defence_space(st_module=st, data=data)
+        assert st.session_state["th_v2_replay_step"] == "T+24h Post-Action Outcome"
+
+        st.clicked_buttons = {"Advance Timeline →"}
+        defence_space(st_module=st, data=data)
+        assert st.session_state["th_v2_replay_step"] == "T-48h Early I&W"
+
+        st.session_state["th_v2_replay_step"] = "T+24h Post-Action Outcome"
+        st.clicked_buttons = {"Reset to T-48h"}
+        defence_space(st_module=st, data=data)
+        assert st.session_state["th_v2_replay_step"] == "T-48h Early I&W"
+
+    def test_replay_stepper_slices_overview_events_progressively(self, monkeypatch: Any) -> None:
+        captured_event_counts: list[int] = []
+
+        def _fake_render_map(
+            events: Any,
+            *,
+            clusters: Any = None,
+            theatre: Any = None,
+            st_module: Any = None,
+            use_fixtures: bool = False,
+        ) -> None:
+            captured_event_counts.append(len(list(events or ())))
+
+        monkeypatch.setattr(
+            "threat_horizon.dashboard.components.map_view.render_map",
+            _fake_render_map,
+        )
+
+        data = _sample_data()
+        data["feed_mode"] = "replay"
+        data["events"] = [
+            {
+                "id": f"ev-{i}",
+                "domain": "cyber",
+                "title": f"Event {i}",
+                "timestamp": f"2026-12-06T{i:02d}:00:00Z",
+                "location": {"lat": 59.4, "lon": 24.7},
+            }
+            for i in range(10)
+        ]
+
+        for step in (
+            "T-48h Early I&W",
+            "T-0 Decision Point",
+            "T+24h Post-Action Outcome",
+        ):
+            st = FakeCommanderStreamlit(
+                session_state={"th_v2_replay_step": step},
+            )
+            defence_space(st_module=st, data=data)
+
+        assert captured_event_counts == [4, 8, 10]
+
+    def test_live_mode_does_not_render_replay_story_stepper(self) -> None:
+        st = FakeCommanderStreamlit()
+        data = _sample_data()
+        data["feed_mode"] = "live"
+
+        defence_space(st_module=st, data=data)
+
+        all_text = "\n".join(st.markdowns + st.infos + st.subheaders + st.captions)
+        assert "Golden Thread Exercise Timeline" not in all_text
+        assert "Advance Timeline →" not in st.buttons

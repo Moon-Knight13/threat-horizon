@@ -9,6 +9,7 @@ from typing import Any
 from threat_horizon.dashboard.components.action_loop import (
     EXERCISE_TIMELINE_STEPS,
     SESSION_CM_STORE_KEY,
+    SESSION_REPLAY_STEP_KEY,
     SESSION_TRACKER_KEY,
     render_action_loop,
 )
@@ -331,3 +332,15 @@ class TestActionLoopReplayAndPreSeeded:
 
         assert len(result["ordered_action_ids"]) == 1
         assert "cluster-dict-1" in result["pinned_cluster_ids"]
+
+    def test_action_loop_reads_shared_replay_step_from_session_state(self) -> None:
+        st = FakeActionStreamlit()
+        st.session_state[SESSION_REPLAY_STEP_KEY] = "T-0 Decision Point"
+        cluster = _make_cluster("cluster-shared")
+        card = _make_countermeasure()
+
+        result = render_action_loop([cluster], [card], feed_mode="replay", st_module=st)
+
+        assert result["timeline_step"] == "T-0 Decision Point"
+        assert st.session_state[SESSION_REPLAY_STEP_KEY] == "T-0 Decision Point"
+        assert any("T-0 Decision Point" in msg for msg in st.infos)
