@@ -1,7 +1,51 @@
 {
   "scenario_id": "baltic-logistics-escalation-2026",
   "title": "Baltic Logistics & Energy Corridor Escalation (48h Multi-Domain Scenario)",
-  "description": "Pre-seeded 48-hour multi-domain threat scenario spanning geopolitical, cyber, info_ops, social, financial, and government signals.",
+  "description": "Pre-seeded 48-hour multi-domain threat scenario grounded in documented Estonia 2007 (Bronze Soldier) and Ukraine (wiper/hybrid) precursor patterns spanning geopolitical, cyber, info_ops, social, financial, and government signals.",
+  "narrative_snapshots": [
+    {
+      "phase": "T-48h",
+      "label": "T-48h Early I&W",
+      "hours_offset": -48,
+      "timestamp": "2026-12-06T08:00:00Z",
+      "narrative": "Baltic port & grid instability narrative seeded alongside diplomatic transit friction",
+      "tone": -6.5,
+      "volume": 42,
+      "iw_firing_count": 2,
+      "tension_score": 0.48,
+      "recommended_action": "Monitor GDELT tone & CVE-2026-4102 telemetry; hold unit routing",
+      "origin": "simulated",
+      "provenance_badge": "SIMULATED EXERCISE HISTORY"
+    },
+    {
+      "phase": "T-0",
+      "label": "T-0 Decision Point",
+      "hours_offset": 0,
+      "timestamp": "2026-12-07T14:00:00Z",
+      "narrative": "Coordinated disinformation + active KEV exploitation + civil unrest risk converging on BalticGrid corridor",
+      "tone": -7.4,
+      "volume": 168,
+      "iw_firing_count": 6,
+      "tension_score": 0.84,
+      "recommended_action": "Divert unit transit, order D3FEND edge patch for CVE-2026-4102, launch DISARM Blue counter-messaging",
+      "origin": "simulated",
+      "provenance_badge": "SIMULATED EXERCISE HISTORY"
+    },
+    {
+      "phase": "T+24h",
+      "label": "T+24h Post-Action Outcome",
+      "hours_offset": 24,
+      "timestamp": "2026-12-08T14:00:00Z",
+      "narrative": "Post-countermeasure baseline: edge gateways patched, unit rerouted clear of unrest, disinformation amplification subsiding",
+      "tone": -3.1,
+      "volume": 74,
+      "iw_firing_count": 2,
+      "tension_score": 0.36,
+      "recommended_action": "Maintain elevated CERT-EU watch; verify corridor throughput",
+      "origin": "simulated",
+      "provenance_badge": "SIMULATED EXERCISE HISTORY"
+    }
+  ],
   "events": [
     {
       "id": "demo-95-geo-001",
@@ -288,6 +332,85 @@
         "external_id": "fin-demo-001",
         "sector": "logistics",
         "tags": {"indicator_id": "E-02"}
+      }
+    },
+    {
+      "id": "demo-108-hist-estonia-001",
+      "source": "gdelt_gkg",
+      "source_grade": "B",
+      "domain": "info_ops",
+      "event_type": "historical_hybrid_precursor",
+      "title": "Historical Pattern (Estonia 2007 Bronze Soldier): Coordinated Civic Unrest & DDoS Precursor",
+      "summary": "Documented Estonia 2007 Bronze Soldier hybrid precursor pattern: coordinated street-protest mobilisation and DDoS targeting instructions circulating ahead of state infrastructure disruption.",
+      "url": "https://ccdcoe.org/library/publications/estonia-2007-cyber-attacks/",
+      "entities": [
+        {"type": "country", "value": "EE", "confidence": 0.98, "source": "gdelt_gkg"},
+        {"type": "sector", "value": "logistics", "confidence": 0.9, "source": "gdelt_gkg"},
+        {"type": "org", "value": "BalticGrid", "confidence": 0.88, "source": "gdelt_gkg"}
+      ],
+      "location": {"lat": 59.437, "lon": 24.7536, "country_code": "EE", "label": "Tallinn, EE"},
+      "timestamp": "2026-12-07T15:00:00Z",
+      "ingested_at": "2026-12-07T15:10:00Z",
+      "freshness": {
+        "fetched_at": "2026-12-07T15:10:00Z",
+        "source_lag": "PT10M",
+        "status": "live",
+        "next_poll": "2026-12-07T15:25:00Z"
+      },
+      "raw_data": {"origin": "simulated", "historical_reference": "Estonia 2007"},
+      "frameworks": [
+        {
+          "framework": "DISARM",
+          "technique_id": "T0049",
+          "technique_name": "Flood Information Space",
+          "tactic": "Maximize Exposure",
+          "confidence": 0.9
+        }
+      ],
+      "metadata": {
+        "external_id": "hist-estonia-2007",
+        "sector": "logistics",
+        "tags": {"indicator_id": "I-01", "origin": "simulated"}
+      }
+    },
+    {
+      "id": "demo-108-hist-ukraine-001",
+      "source": "cisa_kev",
+      "source_grade": "A",
+      "domain": "cyber",
+      "event_type": "historical_hybrid_precursor",
+      "title": "Historical Pattern (Ukraine Wiper Precursor): Destructive Edge Malware & Telemetry Staging",
+      "summary": "Documented Ukraine hybrid-warfare precursor pattern (WhisperGate/HermeticWiper): destructive wiper staging against logistics and energy telemetry nodes paired with information-space framing.",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-057a",
+      "entities": [
+        {"type": "cve", "value": "CVE-2026-4102", "confidence": 0.96, "source": "cisa_kev"},
+        {"type": "country", "value": "EE", "confidence": 0.92, "source": "cisa_kev"},
+        {"type": "sector", "value": "logistics", "confidence": 0.95, "source": "cisa_kev"},
+        {"type": "org", "value": "BalticGrid", "confidence": 0.92, "source": "cisa_kev"}
+      ],
+      "location": {"lat": 59.437, "lon": 24.7536, "country_code": "EE", "label": "Tallinn, EE"},
+      "timestamp": "2026-12-07T16:00:00Z",
+      "ingested_at": "2026-12-07T16:05:00Z",
+      "freshness": {
+        "fetched_at": "2026-12-07T16:05:00Z",
+        "source_lag": "PT5M",
+        "status": "live",
+        "next_poll": "2026-12-07T16:20:00Z"
+      },
+      "raw_data": {"origin": "simulated", "historical_reference": "Ukraine 2022 Wiper"},
+      "frameworks": [
+        {
+          "framework": "ATT&CK",
+          "technique_id": "T1485",
+          "technique_name": "Data Destruction",
+          "tactic": "Impact",
+          "confidence": 0.92
+        }
+      ],
+      "metadata": {
+        "external_id": "hist-ukraine-wiper",
+        "sector": "logistics",
+        "tags": {"indicator_id": "C-01", "origin": "simulated"}
       }
     }
   ]

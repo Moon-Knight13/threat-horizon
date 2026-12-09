@@ -18,6 +18,21 @@ from threat_horizon.dashboard.theme import (
     resolve_space,
 )
 
+_FEED_MODE_LABELS: dict[str, str] = {
+    "live": "Live Operations (NOW)",
+    "replay": "Historical Replay (Golden Thread Exercise)",
+}
+
+
+def _resolve_api_url(api_url: str | None = None) -> str:
+    """Resolve API base URL from explicit arg, THREAT_HORIZON_API_URL, or API_URL."""
+    if api_url is not None:
+        return api_url.strip()
+    return (
+        os.environ.get("THREAT_HORIZON_API_URL", "")
+        or os.environ.get("API_URL", "")
+    ).strip()
+
 
 def get_space_from_query_params(query_params: Mapping[str, Any] | None) -> SpaceName:
     """Extract and resolve the `space` URL query parameter, defaulting to personal."""
@@ -32,7 +47,7 @@ def trigger_live_refresh(
     timeout: float = 60.0,
 ) -> dict[str, Any] | None:
     """Trigger POST /refresh on the FastAPI backend to ingest fresh live OSINT."""
-    base_url = (api_url if api_url is not None else os.environ.get("API_URL", "")).strip()
+    base_url = _resolve_api_url(api_url)
     if not base_url:
         return None
     try:
@@ -49,23 +64,36 @@ def _render_sidebar_status(
     *,
     is_live: bool,
     api_url: str,
+    feed_mode: str = "live",
 ) -> bool:
     """Render data source mode badge and live OSINT refresh button in sidebar."""
-    badge_html = (
-        '<span class="th-badge th-badge-live">Data Source: Live API</span>'
-        if is_live
-        else '<span class="th-badge th-badge-fixture">Data Source: Fixture Fallback</span>'
-    )
+    if feed_mode == "replay":
+        badge_html = (
+            '<span class="th-badge th-badge-fixture">'
+            "Data Source: Historical Replay (Simulated)"
+            "</span>"
+        )
+        caption_text = "Data Source: Historical Replay (Simulated)"
+    elif is_live:
+        badge_html = '<span class="th-badge th-badge-live">Data Source: Live API</span>'
+        caption_text = "Data Source: Live API"
+    else:
+        badge_html = '<span class="th-badge th-badge-fixture">Data Source: Fixture Fallback</span>'
+        caption_text = "Data Source: Fixture Fallback"
+
     if hasattr(st.sidebar, "markdown"):
         st.sidebar.markdown(badge_html, unsafe_allow_html=True)
     else:
-        st.sidebar.caption("Data Source: Live API" if is_live else "Data Source: Fixture Fallback")
+        st.sidebar.caption(caption_text)
+
+    if feed_mode == "replay":
+        return False
 
     if not hasattr(st.sidebar, "button"):
         return False
 
     if not api_url:
-        st.sidebar.caption("Set API_URL to enable live OSINT refresh.")
+        st.sidebar.caption("Set THREAT_HORIZON_API_URL or API_URL to enable live OSINT refresh.")
         return False
 
     if st.sidebar.button("Refresh Live OSINT"):
@@ -77,6 +105,21 @@ def _render_sidebar_status(
             return True
         st.sidebar.caption("Refresh failed — check API connectivity.")
     return False
+
+
+def _resolve_initial_feed_mode(st: Any) -> str:
+    """Determine initial feed_mode ('live' or 'replay') from session_state or query_params."""
+    session_state = getattr(st, "session_state", None)
+    if isinstance(session_state, Mapping):
+        stored = session_state.get("feed_mode")
+        if stored in {"live", "replay"}:
+            return str(stored)
+    query_params = getattr(st, "query_params", None)
+    if isinstance(query_params, Mapping):
+        param_mode = query_params.get("mode")
+        if param_mode in {"live", "replay"}:
+            return str(param_mode)
+    return "live"
 
 
 def main(st_module: Any = None, data: dict[str, Any] | None = None) -> SpaceName:
@@ -107,21 +150,53 @@ def main(st_module: Any = None, data: dict[str, Any] | None = None) -> SpaceName
         space = selected_space
         theme = SPACE_THEMES[space]
 
+    feed_mode = _resolve_initial_feed_mode(st)
+    feed_options = ["live", "replay"]
+    selected_feed = st.sidebar.radio(
+        "Feed Mode",
+        feed_options,
+        index=feed_options.index(feed_mode),
+        format_func=lambda val: _FEED_MODE_LABELS[val],
+    )
+    if selected_feed in {"live", "replay"}:
+        feed_mode = str(selected_feed)
+
     st.markdown(render_theme_css(theme), unsafe_allow_html=True)
 
-    api_url = os.environ.get("API_URL", "").strip()
+    if feed_mode == "live" and hasattr(st, "button"):
+        if st.button("Run Historical Replay (Golden Thread)"):
+            feed_mode = "replay"
+    elif feed_mode == "replay" and hasattr(st, "button"):
+        if st.button("Return to Live Operations (NOW)"):
+            feed_mode = "live"
+
+    session_state = getattr(st, "session_state", None)
+    if isinstance(session_state, dict):
+        session_state["feed_mode"] = feed_mode
+
+    if feed_mode == "replay" and hasattr(st, "warning"):
+        st.warning("EXERCISE MODE: HISTORICAL REPLAY (NOT LIVE 2026 TRAFFIC)")
+
+    api_url = _resolve_api_url()
     resolved_data = (
         data
         if data is not None
-        else (load_dashboard_data() if hasattr(st, "pydeck_chart") else None)
+        else (load_dashboard_data(feed_mode=feed_mode) if hasattr(st, "pydeck_chart") else None)
     )
     is_live = (
-        bool(resolved_data.get("is_live")) if isinstance(resolved_data, dict) else bool(api_url)
+        bool(resolved_data.get("is_live"))
+        if isinstance(resolved_data, dict)
+        else (bool(api_url) and feed_mode == "live")
     )
 
-    refreshed = _render_sidebar_status(st, is_live=is_live, api_url=api_url)
+    refreshed = _render_sidebar_status(
+        st,
+        is_live=is_live,
+        api_url=api_url,
+        feed_mode=feed_mode,
+    )
     if refreshed and data is None and hasattr(st, "pydeck_chart"):
-        resolved_data = load_dashboard_data()
+        resolved_data = load_dashboard_data(feed_mode=feed_mode)
 
     render_space(space, st_module=st, data=resolved_data)
     return space

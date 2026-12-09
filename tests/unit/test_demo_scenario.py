@@ -55,3 +55,30 @@ class TestRunDemoScenario:
         assert "logistics networks" in result.operational_summary.lower()
         assert len(result.countermeasures) >= 1
         assert "6 hours" in result.time_saved_note
+
+
+class TestGoldenThreadHistoricalAndSnapshots:
+    """Tests for historical hybrid-precursor events and T-48h/T-0/T+24h snapshots."""
+
+    def test_scenario_includes_historical_hybrid_precursors_and_narrative_snapshots(self) -> None:
+        import json
+
+        raw = json.loads(DEFAULT_SCENARIO_PATH.read_text(encoding="utf-8"))
+        events = load_demo_scenario()
+        assert len(events) >= 10
+
+        combined_text = " ".join(f"{ev.title} {ev.summary}".lower() for ev in events)
+        assert "estonia" in combined_text or "bronze soldier" in combined_text
+        assert "ukraine" in combined_text or "wiper" in combined_text
+
+        snapshots = raw.get("narrative_snapshots", [])
+        assert len(snapshots) == 3
+        assert [s["phase"] for s in snapshots] == ["T-48h", "T-0", "T+24h"]
+        for snap in snapshots:
+            assert snap["origin"] == "simulated"
+            assert snap["provenance_badge"] == "SIMULATED EXERCISE HISTORY"
+            assert isinstance(snap["tone"], (int, float))
+            assert isinstance(snap["volume"], int)
+            assert isinstance(snap["iw_firing_count"], int)
+            assert isinstance(snap["narrative"], str)
+            assert snap["narrative"]
