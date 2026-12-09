@@ -111,6 +111,13 @@ class TestGenerateQrSvg:
         assert "<svg" in svg
         assert "</svg>" in svg
 
+    def test_default_scale_is_10(self) -> None:
+        default_svg = generate_qr_svg("https://example.com")
+        explicit_10_svg = generate_qr_svg("https://example.com", scale=10)
+        smaller_svg = generate_qr_svg("https://example.com", scale=5)
+        assert default_svg == explicit_10_svg
+        assert default_svg != smaller_svg
+
     def test_scale_increases_svg_dimensions(self) -> None:
         small = generate_qr_svg("https://example.com", scale=3)
         large = generate_qr_svg("https://example.com", scale=7)
@@ -149,9 +156,57 @@ class TestRenderQrShareWidget:
         assert container.selectboxes[0][1] == ["Defence", "Business", "Personal", "Explainer"]
         assert container.selectboxes[0][2] == 1  # Business index
         assert any("<svg" in body and unsafe for body, unsafe in container.markdowns)
+        assert any(
+            "width: 340px" in body and "border-radius: 12px" in body
+            for body, _ in container.markdowns
+        )
         expected_url = f"{DEFAULT_PUBLIC_URL}/?space=business"
         assert container.codes == [expected_url]
         assert container.link_buttons == [("Open Demo Link ->", expected_url)]
+
+    def test_uses_large_dialog_when_supported(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delenv("THREAT_HORIZON_PUBLIC_URL", raising=False)
+
+        class _DialogStreamlit(_FakeContainer):
+            def __init__(self, *, clicked: bool, selected_target: str | None = None) -> None:
+                super().__init__(selected_target=selected_target)
+                self.clicked = clicked
+                self.dialog_calls: list[tuple[str, str | None]] = []
+                self.sidebar_buttons: list[str] = []
+                self.sidebar = self
+
+            def button(self, label: str, **kwargs: Any) -> bool:
+                self.sidebar_buttons.append(label)
+                return self.clicked
+
+            def dialog(self, title: str, *, width: str | None = None) -> Any:
+                self.dialog_calls.append((title, width))
+
+                def _decorator(fn: Any) -> Any:
+                    return fn
+
+                return _decorator
+
+        st_closed = _DialogStreamlit(clicked=False)
+        assert render_qr_share_widget(space="defence", st_module=st_closed) is None
+        assert st_closed.sidebar_buttons == ["📱 Demo QR Code (Pop Out)"]
+        assert st_closed.dialog_calls == [("📱 Scan to Open Threat Horizon", "large")]
+        assert st_closed.markdowns == []
+
+        st_open = _DialogStreamlit(clicked=True, selected_target="Personal")
+        result = render_qr_share_widget(space="defence", st_module=st_open)
+        assert result is not None
+        assert result["target"] == "Personal"
+        assert result["url"] == f"{DEFAULT_PUBLIC_URL}/?space=personal"
+        assert "<svg" in result["svg"]
+        assert any(
+            "width: 340px" in body and "background: #ffffff" in body and unsafe
+            for body, unsafe in st_open.markdowns
+        )
+        assert st_open.codes == [f"{DEFAULT_PUBLIC_URL}/?space=personal"]
+        assert st_open.link_buttons == [
+            ("Open Demo Link ->", f"{DEFAULT_PUBLIC_URL}/?space=personal")
+        ]
 
     def test_falls_back_to_expander_when_popover_missing(
         self, monkeypatch: pytest.MonkeyPatch
