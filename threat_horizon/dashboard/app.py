@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.metadata
 import os
 from collections.abc import Mapping
 from typing import Any
@@ -22,6 +23,21 @@ _FEED_MODE_LABELS: dict[str, str] = {
     "live": "Live Operations (NOW)",
     "replay": "Historical Replay (Golden Thread Exercise)",
 }
+_GITHUB_REPO_URL = "https://github.com/Moon-Knight13/threat-horizon"
+
+
+def get_app_version() -> str:
+    """Resolve deployed version from env vars or installed package metadata."""
+    env_version = (
+        os.environ.get("THREAT_HORIZON_VERSION", "")
+        or os.environ.get("APP_VERSION", "")
+    ).strip()
+    if env_version:
+        return env_version
+    try:
+        return f"v{importlib.metadata.version('threat-horizon')}"
+    except importlib.metadata.PackageNotFoundError:
+        return "dev"
 
 
 def _resolve_api_url(api_url: str | None = None) -> str:
@@ -105,6 +121,18 @@ def _render_sidebar_status(
             return True
         st.sidebar.caption("Refresh failed — check API connectivity.")
     return False
+
+
+def _render_sidebar_footer(st: Any) -> None:
+    """Render deployed version tag and GitHub repository link in the sidebar."""
+    version = get_app_version()
+    if hasattr(st.sidebar, "markdown"):
+        st.sidebar.markdown("---")
+    st.sidebar.caption(f"Version: {version}")
+    if hasattr(st.sidebar, "markdown"):
+        st.sidebar.markdown(f"[GitHub Repository]({_GITHUB_REPO_URL})")
+    else:
+        st.sidebar.caption(f"GitHub: {_GITHUB_REPO_URL}")
 
 
 def _resolve_initial_feed_mode(st: Any) -> str:
@@ -197,6 +225,8 @@ def main(st_module: Any = None, data: dict[str, Any] | None = None) -> SpaceName
     )
     if refreshed and data is None and hasattr(st, "pydeck_chart"):
         resolved_data = load_dashboard_data(feed_mode=feed_mode)
+
+    _render_sidebar_footer(st)
 
     render_space(space, st_module=st, data=resolved_data)
     return space
