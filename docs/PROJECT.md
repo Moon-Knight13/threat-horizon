@@ -58,13 +58,15 @@ Views into same event stream: threat, career, financial, social.
 
 ## Deployment
 
-### GCP (hackathon)
-Cloud Functions, Pub/Sub, BigQuery, Vertex AI, Cloud Run, Cloud Scheduler.
-Config in `deploy/gcp/`.
+Proven on GCP Cloud Run (hackathon Dec 2026). Currently offline — awaiting redeployment.
 
-### Docker (homelab)
+### Docker (homelab / VPS) — primary target
 Docker Compose with Redis, Postgres+TimescaleDB, local enrichment.
 Config in `deploy/docker/`.
+
+### GCP (proven, config retained)
+Cloud Functions, Pub/Sub, BigQuery, Vertex AI, Cloud Run, Cloud Scheduler.
+Config in `deploy/gcp/`. Hackathon project `naddaichack26lon-644` decommissioned.
 
 ## Data Files
 

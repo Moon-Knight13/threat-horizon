@@ -85,7 +85,7 @@ All free, zero account required, no UK GDPR risk.
 
 - Python 3.11+
 - Docker + VS Code Dev Containers (recommended)
-- GCP project (for Pub/Sub, BigQuery, Vertex AI) or local Redis + Postgres
+- Docker + Redis + Postgres (local/homelab) or a cloud provider (GCP, Oracle VPS, Hetzner)
 
 ### Install
 
@@ -103,12 +103,14 @@ pytest tests/
 
 ### Deploy
 
-```bash
-# GCP (hackathon)
-cd deploy/gcp && terraform apply
+Proven on GCP Cloud Run (hackathon Dec 2026). Ready to redeploy on any target:
 
-# Docker (homelab)
+```bash
+# Docker (homelab / VPS)
 cd deploy/docker && docker compose up
+
+# GCP (Cloud Run + Pub/Sub + BigQuery)
+cd deploy/gcp && terraform apply
 ```
 
 ## Development Workflow
@@ -136,9 +138,11 @@ See [docs/bmad/PRD/index.md](docs/bmad/PRD/index.md) for full requirements and [
 
 ## Project Status
 
-**Stage (`v0.2.3`):** Live on Cloud Run — [Defence Flagship](https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=defence) · [GitHub Pages Explainer](https://moon-knight13.github.io/threat-horizon/). Strict `Live Operations (NOW)` vs `Historical Replay (Golden Thread)` mode isolation, top-level 3-step Exercise Timeline (`T-48h Early I&W` → `T-0 Decision Point` → `T+24h Post-Action Outcome`), Commander Strategic Aim & Theatre focus scorer, keyless Carto dark-matter map, and Closed-Loop `"Did It Move?"` tracking.
+**Stage (`v0.2.6`):** MVP complete. Proven on GCP Cloud Run (Dec 2026 hackathon). GCP project decommissioned — awaiting redeployment to homelab or VPS. [GitHub Pages Explainer](https://moon-knight13.github.io/threat-horizon/).
 
-**Verification:** `476 passed, 5 skipped` (`pytest tests/`, including `AppTest` smoke suite across all 3 spaces) · `ruff check .` exit 0 · `mypy threat_horizon/` exit 0.
+**Features proven:** Live vs Replay mode isolation, 3-step Exercise Timeline, Commander Strategic Aim & Theatre focus scorer, keyless Carto dark-matter map, Closed-Loop "Did It Move?" tracking.
+
+**Verification:** `476 passed, 5 skipped` (`pytest tests/`) · `ruff check .` exit 0 · `mypy threat_horizon/` exit 0.
 
 ## License
 
