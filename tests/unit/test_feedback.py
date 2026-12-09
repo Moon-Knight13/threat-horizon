@@ -274,3 +274,59 @@ class TestRenderFeedbackWidget:
             sidebar = _MinimalSidebar()
 
         assert render_feedback_widget(st_module=_MinimalSt()) is None
+
+
+class TestFeedbackAppTestE2E:
+    """End-to-end Streamlit AppTest verification for Feedback -> GitHub Issue."""
+
+    def test_apptest_fills_feedback_and_generates_encoded_github_issue_url(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        from streamlit.testing.v1 import AppTest
+
+        monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+
+        def _feedback_app() -> None:
+            import streamlit as st
+
+            from threat_horizon.dashboard.components.feedback import render_feedback_widget
+
+            st.session_state["_test_feedback_result"] = render_feedback_widget(
+                space="business",
+                feed_mode="replay",
+                version="0.2.6",
+                replay_step="T-24h",
+            )
+
+        at = AppTest.from_function(_feedback_app)
+        at.run()
+        assert not at.exception
+
+        at.sidebar.selectbox(key="th_feedback_category").select("Bug").run()
+        at.sidebar.text_input(key="th_feedback_title").input("Map zoom breaks").run()
+        at.sidebar.text_area(key="th_feedback_notes").input(
+            "Zooming out past level 2 clips labels."
+        ).run()
+        assert not at.exception
+
+        result = at.session_state["_test_feedback_result"]
+        assert result is not None
+        assert result["category"] == "Bug"
+        assert result["has_token"] is False
+
+        issue_url = result["issue_url"]
+        assert issue_url.startswith(
+            "https://github.com/Moon-Knight13/threat-horizon/issues/new?"
+        )
+        parsed = urlparse(issue_url)
+        qs = parse_qs(parsed.query)
+        assert qs["title"] == ["[Bug] Map zoom breaks"]
+        assert qs["labels"] == ["feedback,bug"]
+        body = qs["body"][0]
+        assert "**Category:** Bug" in body
+        assert "Zooming out past level 2 clips labels." in body
+        assert "- **Space:** business" in body
+        assert "- **Feed Mode:** replay" in body
+        assert "- **Version:** 0.2.6" in body
+        assert "- **Replay Step:** T-24h" in body
