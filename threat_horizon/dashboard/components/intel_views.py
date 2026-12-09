@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping, MutableMapping, Sequence
 from typing import Any
 
 from threat_horizon.engine.countermeasures import CountermeasureCard
@@ -19,6 +19,17 @@ def _resolve_st(st_module: Any) -> Any:
     import streamlit as st
 
     return st
+
+
+def _ensure_session_state(st: Any) -> MutableMapping[str, Any]:
+    """Return st.session_state, initializing a dict fallback for minimal test stubs."""
+    state = getattr(st, "session_state", None)
+    if state is None:
+        state = {}
+        st.session_state = state
+    if isinstance(state, MutableMapping):
+        return state
+    return {}
 
 
 def _normalise_source_rows(
@@ -187,7 +198,12 @@ def render_narratives_timeline(
     st = _resolve_st(st_module)
     st.subheader("Suggested Narratives & Longitudinal Timeline")
 
-    pinned_ids: list[str] = []
+    session_state = _ensure_session_state(st)
+    pinned_store = session_state.get("th_pinned_narratives")
+    if not isinstance(pinned_store, list):
+        pinned_store = []
+        session_state["th_pinned_narratives"] = pinned_store
+
     if not narratives:
         st.info("No narrative suggestions available yet.")
     else:
@@ -208,7 +224,10 @@ def render_narratives_timeline(
                 st.markdown(f"**{title}** — Impact `{impact:.2f}` ({reason})")
             with col_btn:
                 if st.button("Pin / Track", key=f"pin_narrative_{cluster_id}"):
-                    pinned_ids.append(cluster_id)
+                    if cluster_id and cluster_id not in pinned_store:
+                        pinned_store.append(cluster_id)
+                if cluster_id in pinned_store:
+                    st.success("Pinned / Tracking")
 
     timeline_rows: list[dict[str, Any]] = []
     domain_counts: Counter[str] = Counter()
@@ -242,7 +261,7 @@ def render_narratives_timeline(
         st.info("No timeline events recorded yet.")
 
     return {
-        "pinned_cluster_ids": pinned_ids,
+        "pinned_cluster_ids": list(pinned_store),
         "timeline_count": len(timeline_rows),
     }
 
@@ -260,7 +279,12 @@ def render_countermeasures_panel(
         st.info("No countermeasures mapped for current clusters.")
         return []
 
-    applied_ids: list[str] = []
+    session_state = _ensure_session_state(st)
+    applied_store = session_state.get("th_applied_countermeasures")
+    if not isinstance(applied_store, list):
+        applied_store = []
+        session_state["th_applied_countermeasures"] = applied_store
+
     for idx, card in enumerate(countermeasures):
         if isinstance(card, Mapping):
             cm_id = str(card.get("id", f"cm-{idx}"))
@@ -288,6 +312,9 @@ def render_countermeasures_panel(
             for step in steps:
                 st.markdown(f"- {step}")
             if st.button("Mark Applied", key=f"apply_cm_{cm_id}_{idx}"):
-                applied_ids.append(cm_id)
+                if cm_id and cm_id not in applied_store:
+                    applied_store.append(cm_id)
+            if cm_id in applied_store:
+                st.success("Applied")
 
-    return applied_ids
+    return list(applied_store)

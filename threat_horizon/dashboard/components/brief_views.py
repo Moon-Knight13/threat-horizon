@@ -19,6 +19,7 @@ def _resolve_st(st_module: Any) -> Any:
 def render_executive_signal(
     data: Mapping[str, Any] | None,
     *,
+    show_escalation_banner: bool = True,
     st_module: Any = None,
 ) -> dict[str, Any]:
     """Render the Noise-to-Signal executive strip and cross-domain escalation alert."""
@@ -57,13 +58,14 @@ def render_executive_signal(
     with col4:
         st.metric("Active Sources", active_sources)
 
-    if escalated:
-        st.warning(
-            f"Cross-Domain Escalation Active — Overall Posture: {overall_level} "
-            "(3+ intelligence domains at ELEVATED or higher)"
-        )
-    else:
-        st.info(f"Overall Intelligence Posture: {overall_level}")
+    if show_escalation_banner:
+        if escalated:
+            st.warning(
+                f"Cross-Domain Escalation Active — Overall Posture: {overall_level} "
+                "(3+ intelligence domains at ELEVATED or higher)"
+            )
+        else:
+            st.info(f"Overall Intelligence Posture: {overall_level}")
 
     return {
         "raw_events": raw_events,
@@ -103,10 +105,84 @@ def _render_grade_pills_html(pills: Sequence[Mapping[str, Any]]) -> str:
     return " ".join(parts)
 
 
+def _render_proof_card(
+    st: Any,
+    proof: Mapping[str, Any],
+    idx: int,
+    *,
+    clusters_by_id: Mapping[str, Any] | None = None,
+    events: Sequence[Any] | None = None,
+) -> None:
+    """Render a single triangulation proof card with optional inline analyst drill-down."""
+    title = escape(str(proof.get("title", proof.get("cluster_id", f"Cluster {idx + 1}"))))
+    confidence_pct = int(proof.get("confidence_pct", 0))
+    origin_label = _origin_badge(proof.get("origin"))
+    pills = proof.get("domain_grade_pills") or []
+    pills_html = _render_grade_pills_html(pills)
+
+    st.markdown(
+        f'<div class="th-proof-card">'
+        f"<div><strong>{title}</strong> — Confidence: <strong>{confidence_pct}%</strong> "
+        f"· <code>{origin_label}</code></div>"
+        f'<div style="margin-top: 0.4rem;">{pills_html}</div>'
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(f"**So What?** {build_so_what_summary(proof)}")
+
+    breakdown = proof.get("breakdown") or {}
+    st.caption(
+        "Why Trust This (Triangulation Breakdown): "
+        f"Independence (35%): {float(breakdown.get('independence', 0.0)):.2f} | "
+        f"Domain Spread (30%): {float(breakdown.get('domain_spread', 0.0)):.2f} | "
+        f"Temporal (25%): {float(breakdown.get('temporal', 0.0)):.2f} | "
+        f"Contradiction (10%): {float(breakdown.get('contradiction', 0.0)):.2f}"
+    )
+
+    shared_entities = [str(e) for e in (proof.get("shared_entities") or []) if e]
+    if shared_entities:
+        st.markdown(f"**Shared Entity / CVE Bridge:** `{', '.join(shared_entities)}`")
+
+    if proof.get("contradiction_flag") or proof.get("analyst_review"):
+        st.warning("Contradiction / Analyst Review Flagged — opposing signals detected.")
+
+    urls: list[str] = []
+    seen_urls: set[str] = set()
+    for pill in pills:
+        for raw_url in pill.get("urls") or ():
+            url_str = str(raw_url).strip()
+            if url_str and url_str not in seen_urls:
+                seen_urls.add(url_str)
+                urls.append(url_str)
+
+    cluster_id = str(proof.get("cluster_id", ""))
+    linked_cluster = clusters_by_id.get(cluster_id) if clusters_by_id else None
+    expander_label = (
+        f"Drill Down: Lineage & Evidence ({len(urls)} URLs)"
+        if linked_cluster is not None
+        else f"Source Lineage URLs ({len(urls)})"
+    )
+    with st.expander(expander_label):
+        if linked_cluster is not None and events is not None:
+            from threat_horizon.dashboard.components.cluster_panel import (
+                render_cluster_drilldown,
+            )
+
+            render_cluster_drilldown(linked_cluster, events, st_module=st)
+        elif urls:
+            for url in urls:
+                st.markdown(f"- [{url}]({url})")
+        else:
+            st.caption("No external source URLs recorded for this cluster.")
+
+
 def render_triangulation_proof_cards(
     proofs: Sequence[Mapping[str, Any]] | None,
     *,
     show_single_source: bool = False,
+    max_primary: int | None = None,
+    clusters_by_id: Mapping[str, Any] | None = None,
+    events: Sequence[Any] | None = None,
     st_module: Any = None,
 ) -> list[Mapping[str, Any]]:
     """Render triangulation proof cards with confidence, grade pills, breakdown, and lineage."""
@@ -126,69 +202,44 @@ def render_triangulation_proof_cards(
         visible = list(proofs)
         st.caption("Showing single-source clusters (awaiting multi-source corroboration).")
 
-    for idx, proof in enumerate(visible):
-        title = escape(str(proof.get("title", proof.get("cluster_id", f"Cluster {idx + 1}"))))
-        confidence_pct = int(proof.get("confidence_pct", 0))
-        origin_label = _origin_badge(proof.get("origin"))
-        pills = proof.get("domain_grade_pills") or []
-        pills_html = _render_grade_pills_html(pills)
+    primary = visible[:max_primary] if max_primary is not None else visible
+    remaining = visible[max_primary:] if max_primary is not None else []
 
-        st.markdown(
-            f'<div class="th-proof-card">'
-            f"<div><strong>{title}</strong> — Confidence: <strong>{confidence_pct}%</strong> "
-            f"· <code>{origin_label}</code></div>"
-            f'<div style="margin-top: 0.4rem;">{pills_html}</div>'
-            f"</div>",
-            unsafe_allow_html=True,
-        )
-        st.markdown(f"**So What?** {build_so_what_summary(proof)}")
-
-        breakdown = proof.get("breakdown") or {}
-        st.caption(
-            "Why Trust This (Triangulation Breakdown): "
-            f"Independence (35%): {float(breakdown.get('independence', 0.0)):.2f} | "
-            f"Domain Spread (30%): {float(breakdown.get('domain_spread', 0.0)):.2f} | "
-            f"Temporal (25%): {float(breakdown.get('temporal', 0.0)):.2f} | "
-            f"Contradiction (10%): {float(breakdown.get('contradiction', 0.0)):.2f}"
+    for idx, proof in enumerate(primary):
+        _render_proof_card(
+            st,
+            proof,
+            idx,
+            clusters_by_id=clusters_by_id,
+            events=events,
         )
 
-        shared_entities = [str(e) for e in (proof.get("shared_entities") or []) if e]
-        if shared_entities:
-            st.markdown(f"**Shared Entity / CVE Bridge:** `{', '.join(shared_entities)}`")
+    if remaining:
+        with st.expander(f"Remaining Threat Signals ({len(remaining)})"):
+            for rem in remaining:
+                rem_title = str(rem.get("title", rem.get("cluster_id", "Cluster")))
+                rem_conf = int(rem.get("confidence_pct", 0))
+                rem_origin = _origin_badge(rem.get("origin"))
+                st.markdown(
+                    f"- **{rem_title}** ({rem_conf}% · `{rem_origin}`): "
+                    f"{build_so_what_summary(rem)}"
+                )
 
-        if proof.get("contradiction_flag") or proof.get("analyst_review"):
-            st.warning("Contradiction / Analyst Review Flagged — opposing signals detected.")
-
-        urls: list[str] = []
-        seen_urls: set[str] = set()
-        for pill in pills:
-            for raw_url in pill.get("urls") or ():
-                url_str = str(raw_url).strip()
-                if url_str and url_str not in seen_urls:
-                    seen_urls.add(url_str)
-                    urls.append(url_str)
-
-        with st.expander(f"Source Lineage URLs ({len(urls)})"):
-            if urls:
-                for url in urls:
-                    st.markdown(f"- [{url}]({url})")
-            else:
-                st.caption("No external source URLs recorded for this cluster.")
-
-    return visible
+    return primary
 
 
 def render_iw_evidence_chain(
     iw_evidence: Sequence[Mapping[str, Any]] | None,
     warnings: Mapping[str, Any] | None = None,
     *,
+    show_escalation_banner: bool = True,
     st_module: Any = None,
 ) -> list[Mapping[str, Any]]:
     """Render firing Grabo I&W indicators linked to supporting clusters and source URLs."""
     st = _resolve_st(st_module)
     st.subheader("Grabo I&W Evidence Chain")
 
-    if warnings and warnings.get("cross_domain_escalation"):
+    if show_escalation_banner and warnings and warnings.get("cross_domain_escalation"):
         overall = warnings.get("overall_level", "HIGH")
         st.warning(f"Cross-Domain Escalation Active ({overall})")
 

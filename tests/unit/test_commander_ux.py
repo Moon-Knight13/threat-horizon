@@ -18,10 +18,18 @@ from threat_horizon.dashboard.theme import SpaceName
 class FakeContext:
     """No-op context manager for tabs, columns, and expanders."""
 
+    def __init__(self, on_enter: Any = None, on_exit: Any = None) -> None:
+        self._on_enter = on_enter
+        self._on_exit = on_exit
+
     def __enter__(self) -> FakeContext:
+        if self._on_enter is not None:
+            self._on_enter()
         return self
 
     def __exit__(self, *args: object) -> None:
+        if self._on_exit is not None:
+            self._on_exit()
         return None
 
 
@@ -42,6 +50,8 @@ class FakeCommanderStreamlit:
     dataframes: list[Any] = field(default_factory=list)
     charts: list[Any] = field(default_factory=list)
     bar_charts: list[Any] = field(default_factory=list)
+    current_tab: str | None = None
+    warnings_by_tab: dict[str, list[str]] = field(default_factory=dict)
 
     def title(self, body: str) -> None:
         self.titles.append(body)
@@ -57,6 +67,8 @@ class FakeCommanderStreamlit:
 
     def warning(self, body: str) -> None:
         self.warnings.append(body)
+        if self.current_tab is not None:
+            self.warnings_by_tab.setdefault(self.current_tab, []).append(body)
 
     def success(self, body: str) -> None:
         self.successes.append(body)
@@ -72,7 +84,13 @@ class FakeCommanderStreamlit:
         return [FakeContext() for _ in range(count)]
 
     def tabs(self, names: list[str]) -> list[FakeContext]:
-        return [FakeContext() for _ in names]
+        def _make_tab(tab_name: str) -> FakeContext:
+            return FakeContext(
+                on_enter=lambda: setattr(self, "current_tab", tab_name),
+                on_exit=lambda: setattr(self, "current_tab", None),
+            )
+
+        return [_make_tab(name) for name in names]
 
     def expander(self, label: str, **kwargs: Any) -> FakeContext:
         self.expanders.append(label)
@@ -90,6 +108,12 @@ class FakeCommanderStreamlit:
 
     def bar_chart(self, data: Any, **kwargs: Any) -> None:
         self.bar_charts.append(data)
+
+    def selectbox(self, label: str, options: list[Any], **kwargs: Any) -> Any:
+        return options[0] if options else None
+
+    def radio(self, label: str, options: list[Any], **kwargs: Any) -> Any:
+        return options[0] if options else None
 
 
 def _sample_data() -> dict[str, Any]:
@@ -218,3 +242,46 @@ class TestCommanderUX:
         assert any("LIVE OSINT" in cap for cap in st.captions)
         assert any("SIMULATED OPERATIONAL FEED" in cap for cap in st.captions)
         assert any("LIVE OSINT" in md for md in st.markdowns)
+
+    def test_defence_overview_caps_top_3_and_deduplicates_escalation(self) -> None:
+        st = FakeCommanderStreamlit()
+        data = _sample_data()
+        proofs = []
+        for idx in range(6):
+            proof = dict(data["triangulation_proofs"][0])
+            proof["cluster_id"] = f"c-{idx}"
+            proof["title"] = f"Threat Cluster {idx}"
+            proofs.append(proof)
+        data["triangulation_proofs"] = proofs
+
+        defence_space(st_module=st, data=data)
+
+        primary_cards = [md for md in st.markdowns if "th-proof-card" in md]
+        assert len(primary_cards) <= 3
+        assert any("Remaining Threat Signals" in exp for exp in st.expanders)
+
+        overview_warnings = [
+            w
+            for w in st.warnings_by_tab.get("Overview", [])
+            if "Cross-domain" in w or "Cross-Domain" in w
+        ]
+        assert len(overview_warnings) == 1
+        for tab_warnings in st.warnings_by_tab.values():
+            tab_escalations = [
+                w for w in tab_warnings if "Cross-domain" in w or "Cross-Domain" in w
+            ]
+            assert len(tab_escalations) <= 1
+
+        banner_mds = [md for md in st.markdowns if "th-space-banner" in md]
+        assert len(banner_mds) == 1
+        assert "Accent:" not in banner_mds[0]
+        assert "#" not in banner_mds[0]
+
+    def test_defence_space_shows_exercise_banner_in_replay_mode(self) -> None:
+        st = FakeCommanderStreamlit()
+        data = _sample_data()
+        data["feed_mode"] = "replay"
+
+        defence_space(st_module=st, data=data)
+
+        assert any("EXERCISE MODE: HISTORICAL REPLAY" in w for w in st.warnings)
