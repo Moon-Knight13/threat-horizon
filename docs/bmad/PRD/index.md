@@ -1,8 +1,16 @@
 # Product Requirements Document — Threat Horizon
 
+## UI & UX v2 — Commander Operational Loop (Active Flagship)
+
+- **[UI & UX v2 Specification](./ui-ux-v2-spec.md)** — Active hackathon flagship & operational UX pass:
+  - **Commander Problem Statement:** Answer in <30s which emerging multi-domain threats threaten the Commander's Strategic Aim and Area of Interest right now (vs. single-source noise), why to trust them, what action to order today, and whether that action moved the narrative and ground truth.
+  - **Strict Two-Mode Provenance:** Mutually exclusive **`Live Operations (NOW)`** (`LIVE OSINT` from public feeds, never mixed with exercise data) vs **`Historical Replay (Golden Thread Exercise)`** (`EXERCISE MODE: HISTORICAL REPLAY` / `SIMULATED OPERATIONAL FEED`).
+  - **Closed-Loop "Did It Move?" Workflow:** Geographic Picture & Top 3 Priority Threats → Analyst Drill-Down (Lineage, Grabo I&W, ATT&CK / DISARM Red) → Unified D3FEND / DISARM Blue Actions + pre/post narrative & ground-truth delta tracking (`T-48h → T-0 → T+24h`).
+
 ## Table of Contents
 
 - [Product Requirements Document — Threat Horizon](#table-of-contents)
+  - [UI & UX v2 Specification](./ui-ux-v2-spec.md)
   - [Vision](./vision.md)
   - [Primary Use Cases (ranked)](./primary-use-cases-ranked.md)
   - [What This Is NOT](./what-this-is-not.md)

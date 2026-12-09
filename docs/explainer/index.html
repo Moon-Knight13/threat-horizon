@@ -267,16 +267,52 @@
 
 <div class="wrap">
   <header>
-    <span class="badge">6 domains&nbsp;<b>tight lineage</b>&nbsp;·&nbsp;free&nbsp;data</span>
+    <span class="badge">UI/UX v2&nbsp;<b>Commander Loop</b>&nbsp;·&nbsp;6 domains&nbsp;·&nbsp;tight lineage</span>
     <p class="eyebrow">Threat Horizon</p>
-    <h1>Multi-domain intelligence with every output traceable to its source.</h1>
-    <p class="lede">Aggregates free open-source data across cyber, government, geopolitical, info ops, social, and career domains. Correlates events, scores confidence via <span class="hl">triangulation</span>, detects <span class="hl">contradictions</span> as signals, and generates strategic warnings using the Grabo I&amp;W methodology.</p>
+    <h1>Multi-domain intelligence answered for the Commander in under 30 seconds.</h1>
+    <p class="lede">Commanders and watch desks are overwhelmed by fragmented single-domain alerts and unverified OSINT/info-ops noise. Threat Horizon shows <span class="hl">which converging threats</span> matter to your Strategic Aim right now, <span class="hl">why to trust them</span> via triangulation, what action to order, and <span class="hl">whether it moved</span> the narrative and ground truth.</p>
   </header>
 
   <div class="siem-box">
-    <h3>Not a SIEM</h3>
+    <h3>Not a SIEM &mdash; The External Eye</h3>
     <p>Threat Horizon watches what happens <em>outside</em> to inform decisions <em>inside</em>. It is an external intelligence aggregator, not an endpoint monitor. It enriches SIEMs via STIX 2.1 export. The SIEM is the internal eye. Threat Horizon is the external eye.</p>
   </div>
+
+  <section>
+    <p class="eyebrow">Commander&rsquo;s 3-step loop</p>
+    <h2>From signal convergence to &ldquo;Did It Move?&rdquo;</h2>
+    <p class="section-note">Designed to answer the Commander&rsquo;s operational question without scrolling through noise or losing source lineage.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>1. Geographic Picture &amp; Top 3</h3>
+        <p>Select your Theatre / Area of Interest and Strategic Aim. A dark-themed Carto map with Domain Colour Legend pairs directly with the Top 3 Priority Threats and plain-English &ldquo;So What?&rdquo; mission impact.</p>
+      </div>
+      <div class="card">
+        <h3>2. Analyst Drill-Down</h3>
+        <p>Inspect ranked clusters, 6-domain Grabo I&amp;W indicators, cross-domain escalation, ATT&amp;CK / DISARM Red attribution, and constituent source URLs with A/B/C grading.</p>
+      </div>
+      <div class="card">
+        <h3>3. Actions &amp; &ldquo;Did It Move?&rdquo;</h3>
+        <p>Order unified D3FEND + DISARM Blue countermeasures, pin a threat narrative, and track pre/post tone, volume, contradiction, and I&amp;W deltas across <span class="mono">T-48h &rarr; T-0 &rarr; T+24h</span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Data provenance contract</p>
+    <h2>Strict Live Operations (NOW) vs. Historical Replay</h2>
+    <p class="section-note">Threat Horizon never mixes live unclassified traffic with exercise or simulated feeds. Provenance is surfaced on the sidebar, Commander Brief, and every proof card.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Live Operations (NOW)</h3>
+        <p>Default mode. Pure real-time unclassified OSINT (<span class="mono">LIVE OSINT</span>) from NVD/CVE, CISA KEV, GDELT, HackerNews, Gov CERT RSS &times;5, and Arbeitnow. Zero historical replay events.</p>
+      </div>
+      <div class="card">
+        <h3>Historical Replay (Golden Thread)</h3>
+        <p>1-click exercise mode (<span class="mono">EXERCISE MODE: HISTORICAL REPLAY</span>) running documented historical multi-domain scenarios (<span class="mono">SIMULATED OPERATIONAL FEED</span>) to show where restricted operational feeds plug in.</p>
+      </div>
+    </div>
+  </section>
 
   <section>
     <p class="eyebrow">Source lineage</p>
@@ -298,20 +334,20 @@
     <h2>One engine, three lenses</h2>
     <p class="section-note">Same data, same pipeline, different views. Each space answers different questions for different contexts.</p>
     <div class="spaces">
-      <div class="space personal">
-        <h3>Personal</h3>
-        <span class="metric">opportunity + risk</span>
-        <p>Career steering from job market signals. Homelab CVE monitoring. Risk-informed life decisions. The operator uses what they build.</p>
+      <div class="space defence">
+        <h3>Defence (Flagship)</h3>
+        <span class="metric">strategic aim &amp; I&amp;W delta</span>
+        <p>Commander-first operational picture: Theatre &amp; Strategic Aim focus, Top 3 Priority Threats, Grabo I&amp;W escalation, D3FEND / DISARM Blue actions, and closed-loop &ldquo;Did It Move?&rdquo; tracking.</p>
       </div>
       <div class="space business">
         <h3>Business</h3>
-        <span class="metric">GBP &#xA3; impact</span>
-        <p>Multi-domain risk assessment. I&amp;W for emerging threats. Countermeasure recommendations with cost/benefit. Financial exposure estimates.</p>
+        <span class="metric">GBP &#xA3; impact &amp; ROI</span>
+        <p>Multi-domain risk assessment for CISOs and risk leads. Quantifies GBP &#xA3; financial exposure across domains and ranks remediations by return on investment.</p>
       </div>
-      <div class="space defence">
-        <h3>Defence</h3>
-        <span class="metric">imposed cost on adversary</span>
-        <p>Attribution confidence. Strategic I&amp;W with counter-tactics across all six frameworks. Adversary cost estimation. Full indicator detail.</p>
+      <div class="space personal">
+        <h3>Personal</h3>
+        <span class="metric">opportunity + risk</span>
+        <p>Solo practitioner lens: CVE-to-homelab stack matching via <span class="mono">profile.yaml</span>, career signal detection, and risk-informed skill prioritisation.</p>
       </div>
     </div>
   </section>
@@ -494,8 +530,9 @@
     <p style="margin:0 0 4px;font-family:var(--sans);font-weight:640;color:var(--ink)">Threat Horizon</p>
     <div class="links">
       <a href="https://github.com/Moon-Knight13/threat-horizon">GitHub</a>
-      <span>docs/bmad/PRD/</span>
-      <span>docs/bmad/ARCHITECTURE/</span>
+      <span>docs/bmad/PRD/ui-ux-v2-spec.md</span>
+      <span>docs/bmad/PRD/index.md</span>
+      <span>docs/bmad/ARCHITECTURE/index.md</span>
       <span>docs/bmad/TESTING.md</span>
     </div>
     <p class="fine">Built by MoonKnight13. Apache-2.0 license. This is a portfolio project — maintained, live, demonstrating capability.</p>
