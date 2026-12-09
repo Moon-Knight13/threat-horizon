@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+import math
+from collections.abc import Callable, Mapping, MutableMapping, Sequence
 from typing import Any
 
+from threat_horizon.dashboard.components.action_loop import (
+    EXERCISE_TIMELINE_STEPS,
+    SESSION_REPLAY_STEP_KEY,
+)
 from threat_horizon.dashboard.theme import SpaceName, SpaceTheme, get_theme
 
 
@@ -22,12 +27,233 @@ def _supports(st: Any, *attrs: str) -> bool:
     return all(hasattr(st, attr) for attr in attrs)
 
 
+def _ensure_session_state(st: Any) -> MutableMapping[str, Any]:
+    """Return st.session_state, initializing a dict fallback for minimal test stubs."""
+    state = getattr(st, "session_state", None)
+    if state is None:
+        state = {}
+        st.session_state = state
+    if isinstance(state, MutableMapping):
+        return state
+    return {}
+
+
+_REPLAY_STAGE_DEFAULTS: dict[str, dict[str, Any]] = {
+    "T-48h Early I&W": {
+        "phase": "T-48h",
+        "timestamp": "2026-12-06T08:00:00Z",
+        "posture": "ELEVATED — Early Warning Precursors",
+        "narrative": (
+            "Baltic port & grid instability narrative seeded alongside diplomatic transit "
+            "friction and early cyber reconnaissance."
+        ),
+        "recommended_action": "Monitor GDELT tone & CVE-2026-4102 telemetry; hold unit routing.",
+        "inspect_next": (
+            "Inspect early geopolitical & cyber precursors on the Overview map, then click "
+            "'Advance Timeline →' to watch cross-domain convergence at T-0."
+        ),
+        "iw_firing_count": 2,
+        "tension_score": 0.48,
+    },
+    "T-0 Decision Point": {
+        "phase": "T-0",
+        "timestamp": "2026-12-07T14:00:00Z",
+        "posture": "HIGH / CRITICAL — Cross-Domain Escalation",
+        "narrative": (
+            "Coordinated disinformation + active KEV exploitation + civil unrest risk "
+            "converging on the BalticGrid logistics and energy corridor."
+        ),
+        "recommended_action": (
+            "Divert unit transit, order D3FEND edge patch for CVE-2026-4102, "
+            "and launch DISARM Blue counter-messaging."
+        ),
+        "inspect_next": (
+            "Review the Commander Brief & Triangulation Proofs on Overview (or order "
+            "countermeasures in Actions), then advance to T+24h Post-Action Outcome."
+        ),
+        "iw_firing_count": 6,
+        "tension_score": 0.84,
+    },
+    "T+24h Post-Action Outcome": {
+        "phase": "T+24h",
+        "timestamp": "2026-12-08T14:00:00Z",
+        "posture": "STABILIZING — Post-Action Outcome",
+        "narrative": (
+            "Post-countermeasure baseline: edge gateways patched, unit rerouted clear of "
+            "unrest, and disinformation amplification subsiding across domains."
+        ),
+        "recommended_action": "Maintain elevated CERT-EU watch; verify corridor throughput.",
+        "inspect_next": (
+            "All scenario events are now plotted on Overview. Open Actions to inspect the "
+            "'Did It Move?' effectiveness deltas, or click 'Reset to T-48h' to replay."
+        ),
+        "iw_firing_count": 2,
+        "tension_score": 0.36,
+    },
+}
+
+
+def _event_timestamp_key(event: Any) -> tuple[int, str]:
+    """Return a chronological sort key for UnifiedEvent or dict event payloads."""
+    ts = event.get("timestamp") if isinstance(event, Mapping) else getattr(event, "timestamp", None)
+    if ts is None:
+        return (1, "")
+    ts_str = ts.isoformat() if hasattr(ts, "isoformat") else str(ts)
+    return (0, ts_str)
+
+
+def _slice_replay_events(events: Sequence[Any], step: str) -> list[Any]:
+    """Slice scenario events progressively by active Golden Thread replay step."""
+    event_list = list(events or ())
+    if not event_list:
+        return []
+    ordered = sorted(event_list, key=_event_timestamp_key)
+    total = len(ordered)
+    if step == EXERCISE_TIMELINE_STEPS[0]:
+        count = max(1, round(total * 0.4))
+        return ordered[:count]
+    if step == EXERCISE_TIMELINE_STEPS[1]:
+        count = max(1, math.ceil(total * 0.75))
+        return ordered[:count]
+    return ordered
+
+
+def _resolve_replay_stage_story(
+    step: str,
+    scenario_snapshots: Sequence[Mapping[str, Any]] | None,
+) -> dict[str, Any]:
+    """Build stage metadata for the active replay step from scenario snapshots + defaults."""
+    default_stage = _REPLAY_STAGE_DEFAULTS[EXERCISE_TIMELINE_STEPS[0]]
+    base = dict(_REPLAY_STAGE_DEFAULTS.get(step, default_stage))
+    snapshot_keys = (
+        "timestamp",
+        "narrative",
+        "recommended_action",
+        "iw_firing_count",
+        "tension_score",
+    )
+    for snap in scenario_snapshots or ():
+        if snap.get("label") == step or snap.get("phase") == base["phase"]:
+            for key in snapshot_keys:
+                if snap.get(key) is not None:
+                    base[key] = snap[key]
+            break
+    return base
+
+
+def _render_replay_story_stepper(st: Any, data: Mapping[str, Any]) -> str:
+    """Render top-level Golden Thread Exercise Timeline stepper and story narration."""
+    session_state = _ensure_session_state(st)
+    options = list(EXERCISE_TIMELINE_STEPS)
+    stored = session_state.get(SESSION_REPLAY_STEP_KEY)
+    current_step = str(stored) if stored in options else options[0]
+    session_state[SESSION_REPLAY_STEP_KEY] = current_step
+
+    selector_key = "th_v2_replay_step_selector"
+    button_clicked = False
+
+    st.markdown("### Golden Thread Exercise Timeline")
+
+    if _supports(st, "columns", "button"):
+        col_advance, col_reset, col_stage = st.columns([2, 2, 3])
+        with col_advance:
+            if st.button("Advance Timeline →", key="th_v2_replay_advance_btn"):
+                next_idx = (options.index(current_step) + 1) % len(options)
+                current_step = options[next_idx]
+                session_state[SESSION_REPLAY_STEP_KEY] = current_step
+                button_clicked = True
+        with col_reset:
+            if st.button("Reset to T-48h", key="th_v2_replay_reset_btn"):
+                current_step = options[0]
+                session_state[SESSION_REPLAY_STEP_KEY] = current_step
+                button_clicked = True
+        with col_stage:
+            step_num = options.index(current_step) + 1
+            st.caption(f"Stage {step_num} of {len(options)}: **{current_step}**")
+    elif _supports(st, "button"):
+        if st.button("Advance Timeline →", key="th_v2_replay_advance_btn"):
+            next_idx = (options.index(current_step) + 1) % len(options)
+            current_step = options[next_idx]
+            session_state[SESSION_REPLAY_STEP_KEY] = current_step
+            button_clicked = True
+        if st.button("Reset to T-48h", key="th_v2_replay_reset_btn"):
+            current_step = options[0]
+            session_state[SESSION_REPLAY_STEP_KEY] = current_step
+            button_clicked = True
+
+    if button_clicked and selector_key in session_state:
+        session_state[selector_key] = current_step
+
+    if _supports(st, "radio"):
+        if selector_key in session_state:
+            selected = str(
+                st.radio(
+                    "Exercise Stage",
+                    options,
+                    horizontal=True,
+                    key=selector_key,
+                )
+            )
+        else:
+            selected = str(
+                st.radio(
+                    "Exercise Stage",
+                    options,
+                    index=options.index(current_step),
+                    horizontal=True,
+                    key=selector_key,
+                )
+            )
+        if not button_clicked and (selector_key in session_state or selected != options[0]):
+            if selected in options:
+                current_step = selected
+                session_state[SESSION_REPLAY_STEP_KEY] = current_step
+
+    if "th_v2_exercise_timeline" in session_state:
+        session_state["th_v2_exercise_timeline"] = current_step
+
+    all_events = list(data.get("events") or ())
+    visible_events = _slice_replay_events(all_events, current_step)
+    stage = _resolve_replay_stage_story(current_step, data.get("scenario_snapshots"))
+
+    story_body = (
+        f"**{current_step}** (`{stage['timestamp']}`) — **Posture:** {stage['posture']} "
+        f"| **Firing I&W:** `{stage['iw_firing_count']}` | **Tension:** `{stage['tension_score']}` "
+        f"| **Map Events:** `{len(visible_events)}/{len(all_events)}`\n\n"
+        f"**Scenario Story:** {stage['narrative']}\n\n"
+        f"**Commander Focus / Action:** {stage['recommended_action']}\n\n"
+        f"**Next:** {stage['inspect_next']}"
+    )
+    if current_step == EXERCISE_TIMELINE_STEPS[-1] and _supports(st, "success"):
+        st.success(story_body)
+    elif _supports(st, "info"):
+        st.info(story_body)
+    else:
+        st.markdown(story_body)
+
+    return current_step
+
+
+def _build_overview_payload(
+    payload: dict[str, Any],
+    replay_step: str | None,
+) -> dict[str, Any]:
+    """Return payload with Overview events sliced by active replay step when in replay mode."""
+    if replay_step is None:
+        return payload
+    events = list(payload.get("events") or ())
+    return {
+        **payload,
+        "events": _slice_replay_events(events, replay_step),
+    }
+
+
 def _render_space_header(
     st: Any,
     theme: SpaceTheme,
     payload: Mapping[str, Any] | None = None,
-) -> None:
-    """Render shared space header, operational posture strip, and replay banner."""
+) -> str | None:
+    """Render shared space header, operational posture strip, and replay story stepper."""
     st.title(f"Threat Horizon — {theme.label} Space")
     data = payload or {}
     warnings = data.get("warnings") or {}
@@ -44,6 +270,8 @@ def _render_space_header(
     )
     if str(data.get("feed_mode", "live")).lower() == "replay":
         st.warning("EXERCISE MODE: HISTORICAL REPLAY (NOT LIVE 2026 TRAFFIC)")
+        return _render_replay_story_stepper(st, data)
+    return None
 
 
 def _render_overview_map(
@@ -267,7 +495,8 @@ def personal_space(st_module: Any = None, data: dict[str, Any] | None = None) ->
     st = _resolve_st(st_module)
     theme = get_theme(SpaceName.PERSONAL)
     payload = data or {}
-    _render_space_header(st, theme, payload)
+    replay_step = _render_space_header(st, theme, payload)
+    overview_payload = _build_overview_payload(payload, replay_step)
     tab_overview, tab_clusters, tab_iw, tab_detail, tab_actions = st.tabs(list(theme.pages))
 
     with tab_overview:
@@ -279,7 +508,7 @@ def personal_space(st_module: Any = None, data: dict[str, Any] | None = None) ->
             st.metric("Homelab CVEs", payload.get("homelab_cves", 0))
         _render_executive_signal_section(st, payload)
         _render_triangulation_proofs_section(st, payload)
-        _render_overview_map(st, payload)
+        _render_overview_map(st, overview_payload)
         _render_sources_section(st, payload)
 
     with tab_clusters:
@@ -328,7 +557,8 @@ def business_space(st_module: Any = None, data: dict[str, Any] | None = None) ->
     st = _resolve_st(st_module)
     theme = get_theme(SpaceName.BUSINESS)
     payload = data or {}
-    _render_space_header(st, theme, payload)
+    replay_step = _render_space_header(st, theme, payload)
+    overview_payload = _build_overview_payload(payload, replay_step)
     tab_overview, tab_clusters, tab_iw, tab_detail, tab_actions = st.tabs(list(theme.pages))
 
     with tab_overview:
@@ -336,7 +566,7 @@ def business_space(st_module: Any = None, data: dict[str, Any] | None = None) ->
         st.metric("Estimated Exposure (GBP)", payload.get("exposure_gbp", "£0"))
         _render_executive_signal_section(st, payload)
         _render_triangulation_proofs_section(st, payload)
-        _render_overview_map(st, payload)
+        _render_overview_map(st, overview_payload)
         _render_sources_section(st, payload)
 
     with tab_clusters:
@@ -381,7 +611,8 @@ def defence_space(st_module: Any = None, data: dict[str, Any] | None = None) -> 
     st = _resolve_st(st_module)
     theme = get_theme(SpaceName.DEFENCE)
     payload = data or {}
-    _render_space_header(st, theme, payload)
+    replay_step = _render_space_header(st, theme, payload)
+    overview_payload = _build_overview_payload(payload, replay_step)
     tab_overview, tab_clusters, tab_iw, tab_detail, tab_actions = st.tabs(list(theme.pages))
 
     clusters = list(payload.get("clusters") or ())
@@ -434,7 +665,7 @@ def defence_space(st_module: Any = None, data: dict[str, Any] | None = None) -> 
 
         _render_overview_map(
             st,
-            payload,
+            overview_payload,
             clusters=aim_result.ordered_clusters,
             theatre=selected_theatre,
         )

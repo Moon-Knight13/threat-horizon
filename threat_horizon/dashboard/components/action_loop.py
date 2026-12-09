@@ -22,6 +22,7 @@ from threat_horizon.models.cluster import ThreatCluster
 SESSION_CM_STORE_KEY = "th_v2_cm_store"
 SESSION_TRACKER_KEY = "th_v2_narrative_tracker"
 SESSION_SIMULATED_SLOT = "th_v2_simulated_outcomes"
+SESSION_REPLAY_STEP_KEY = "th_v2_replay_step"
 
 EXERCISE_TIMELINE_STEPS: tuple[str, ...] = (
     "T-48h Early I&W",
@@ -260,26 +261,44 @@ def _render_timeline_scrubber(st: Any, feed_mode: str) -> str | None:
     if feed_mode != "replay":
         return None
 
+    session_state = _ensure_session_state(st)
     options = list(EXERCISE_TIMELINE_STEPS)
-    default_step = EXERCISE_TIMELINE_STEPS[-1]
+    stored_step = session_state.get(SESSION_REPLAY_STEP_KEY)
+    default_step = str(stored_step) if stored_step in options else EXERCISE_TIMELINE_STEPS[-1]
+    scrubber_key = "th_v2_exercise_timeline"
+
     if hasattr(st, "select_slider"):
-        return str(
-            st.select_slider(
-                "Exercise Timeline",
-                options=options,
-                value=default_step,
-                key="th_v2_exercise_timeline",
+        if scrubber_key in session_state:
+            session_state[scrubber_key] = default_step
+            selected = str(
+                st.select_slider(
+                    "Exercise Timeline",
+                    options=options,
+                    key=scrubber_key,
+                )
             )
-        )
+        else:
+            selected = str(
+                st.select_slider(
+                    "Exercise Timeline",
+                    options=options,
+                    value=default_step,
+                    key=scrubber_key,
+                )
+            )
+        session_state[SESSION_REPLAY_STEP_KEY] = selected
+        return selected
     if hasattr(st, "radio"):
-        return str(
+        selected = str(
             st.radio(
                 "Exercise Timeline",
                 options=options,
-                index=len(options) - 1,
-                key="th_v2_exercise_timeline",
+                index=options.index(default_step),
+                key=scrubber_key,
             )
         )
+        session_state[SESSION_REPLAY_STEP_KEY] = selected
+        return selected
     return default_step
 
 
