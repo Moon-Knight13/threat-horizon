@@ -9,6 +9,7 @@ from typing import Any
 
 import httpx
 
+from threat_horizon.dashboard.components.feedback import render_feedback_widget
 from threat_horizon.dashboard.data import load_dashboard_data
 from threat_horizon.dashboard.spaces import render_space
 from threat_horizon.dashboard.theme import (
@@ -225,6 +226,20 @@ def main(st_module: Any = None, data: dict[str, Any] | None = None) -> SpaceName
     )
     if refreshed and data is None and hasattr(st, "pydeck_chart"):
         resolved_data = load_dashboard_data(feed_mode=feed_mode)
+
+    replay_step: str | None = None
+    if feed_mode == "replay" and isinstance(session_state, Mapping):
+        raw_step = session_state.get("th_v2_replay_step")
+        if raw_step is not None:
+            replay_step = str(raw_step)
+
+    render_feedback_widget(
+        space=space.value,
+        feed_mode=feed_mode,
+        version=get_app_version(),
+        replay_step=replay_step,
+        st_module=st,
+    )
 
     _render_sidebar_footer(st)
 
