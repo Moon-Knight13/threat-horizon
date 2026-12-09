@@ -114,6 +114,18 @@
     max-width: 62ch;
   }
   .lede .hl { color: var(--ink); border-bottom: 2px solid var(--accent); }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; align-items: center; }
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--sans); font-size: 14.5px; font-weight: 600;
+    padding: 10px 18px; border-radius: 8px; text-decoration: none;
+    border: 1px solid var(--line); transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .cta-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .cta-btn.primary { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+  .cta-btn.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+  .cta-btn.secondary { background: var(--surface); color: var(--ink); }
+  .space-link { display: inline-block; margin-top: 12px; font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
 
   /* --- Sections --- */
   section { padding: 46px 0; border-top: 1px solid var(--line); }
@@ -267,10 +279,16 @@
 
 <div class="wrap">
   <header>
-    <span class="badge">UI/UX v2&nbsp;<b>Commander Loop</b>&nbsp;·&nbsp;6 domains&nbsp;·&nbsp;tight lineage</span>
+    <span class="badge">v0.2.3&nbsp;<b>Live on Cloud Run</b>&nbsp;·&nbsp;Commander Loop&nbsp;·&nbsp;6 domains</span>
     <p class="eyebrow">Threat Horizon</p>
     <h1>Multi-domain intelligence answered for the Commander in under 30 seconds.</h1>
     <p class="lede">Commanders and watch desks are overwhelmed by fragmented single-domain alerts and unverified OSINT/info-ops noise. Threat Horizon shows <span class="hl">which converging threats</span> matter to your Strategic Aim right now, <span class="hl">why to trust them</span> via triangulation, what action to order, and <span class="hl">whether it moved</span> the narrative and ground truth.</p>
+    <div class="cta-row">
+      <a class="cta-btn primary" href="https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=defence" target="_blank" rel="noopener">Launch Live Dashboard (Defence Flagship) &#x2192;</a>
+      <a class="cta-btn secondary" href="https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=business" target="_blank" rel="noopener">Business (?space=business)</a>
+      <a class="cta-btn secondary" href="https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=personal" target="_blank" rel="noopener">Personal (?space=personal)</a>
+      <a class="cta-btn secondary" href="https://github.com/Moon-Knight13/threat-horizon" target="_blank" rel="noopener">GitHub</a>
+    </div>
   </header>
 
   <div class="siem-box">
@@ -285,7 +303,7 @@
     <div class="cards">
       <div class="card">
         <h3>1. Geographic Picture &amp; Top 3</h3>
-        <p>Select your Theatre / Area of Interest and Strategic Aim. A dark-themed Carto map with Domain Colour Legend pairs directly with the Top 3 Priority Threats and plain-English &ldquo;So What?&rdquo; mission impact.</p>
+        <p>Select your Theatre / Area of Interest and Strategic Aim using the focus scorer (with honest fallback when no cluster matches). A keyless Carto dark-matter map with cluster hotspots and Domain Colour Legend pairs directly with the Top 3 Priority Threats and plain-English &ldquo;So What?&rdquo; mission impact.</p>
       </div>
       <div class="card">
         <h3>2. Analyst Drill-Down</h3>
@@ -293,7 +311,7 @@
       </div>
       <div class="card">
         <h3>3. Actions &amp; &ldquo;Did It Move?&rdquo;</h3>
-        <p>Order unified D3FEND + DISARM Blue countermeasures, pin a threat narrative, and track pre/post tone, volume, contradiction, and I&amp;W deltas across <span class="mono">T-48h &rarr; T-0 &rarr; T+24h</span>.</p>
+        <p>Order unified D3FEND + DISARM Blue countermeasures, pin a threat narrative, and use the closed-loop &ldquo;Did It Move?&rdquo; effectiveness tracker to measure pre/post tone, volume, contradiction, and I&amp;W deltas across <span class="mono">T-48h &rarr; T-0 &rarr; T+24h</span>.</p>
       </div>
     </div>
   </section>
@@ -301,7 +319,7 @@
   <section>
     <p class="eyebrow">Data provenance contract</p>
     <h2>Strict Live Operations (NOW) vs. Historical Replay</h2>
-    <p class="section-note">Threat Horizon never mixes live unclassified traffic with exercise or simulated feeds. Provenance is surfaced on the sidebar, Commander Brief, and every proof card.</p>
+    <p class="section-note">Threat Horizon never mixes live unclassified traffic with exercise or simulated feeds. Strict mode isolation is enforced across the sidebar, Commander Brief, and every proof card.</p>
     <div class="cards">
       <div class="card">
         <h3>Live Operations (NOW)</h3>
@@ -309,7 +327,7 @@
       </div>
       <div class="card">
         <h3>Historical Replay (Golden Thread)</h3>
-        <p>1-click exercise mode (<span class="mono">EXERCISE MODE: HISTORICAL REPLAY</span>) running documented historical multi-domain scenarios (<span class="mono">SIMULATED OPERATIONAL FEED</span>) to show where restricted operational feeds plug in.</p>
+        <p>1-click exercise mode (<span class="mono">EXERCISE MODE: HISTORICAL REPLAY</span>) featuring a top-level interactive 3-step Exercise Timeline (<span class="mono">T-48h Early I&amp;W &rarr; T-0 Decision Point &rarr; T+24h Post-Action Outcome</span>) with <span class="mono">Advance Timeline &rarr;</span> and progressive map/event storytelling (<span class="mono">SIMULATED OPERATIONAL FEED</span>).</p>
       </div>
     </div>
   </section>
@@ -338,16 +356,19 @@
         <h3>Defence (Flagship)</h3>
         <span class="metric">strategic aim &amp; I&amp;W delta</span>
         <p>Commander-first operational picture: Theatre &amp; Strategic Aim focus, Top 3 Priority Threats, Grabo I&amp;W escalation, D3FEND / DISARM Blue actions, and closed-loop &ldquo;Did It Move?&rdquo; tracking.</p>
+        <a class="space-link" href="https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=defence" target="_blank" rel="noopener">Open Defence &#x2192;</a>
       </div>
       <div class="space business">
         <h3>Business</h3>
         <span class="metric">GBP &#xA3; impact &amp; ROI</span>
         <p>Multi-domain risk assessment for CISOs and risk leads. Quantifies GBP &#xA3; financial exposure across domains and ranks remediations by return on investment.</p>
+        <a class="space-link" href="https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=business" target="_blank" rel="noopener">Open Business &#x2192;</a>
       </div>
       <div class="space personal">
         <h3>Personal</h3>
         <span class="metric">opportunity + risk</span>
         <p>Solo practitioner lens: CVE-to-homelab stack matching via <span class="mono">profile.yaml</span>, career signal detection, and risk-informed skill prioritisation.</p>
+        <a class="space-link" href="https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=personal" target="_blank" rel="noopener">Open Personal &#x2192;</a>
       </div>
     </div>
   </section>
@@ -526,14 +547,31 @@
     <p style="margin-top:16px;font-size:15.5px;color:var(--ink-soft);">Cloud-agnostic ABCs: Pub/Sub or Redis for bus, BigQuery or Postgres for store, Vertex AI or local models for enrichment. Deploy to GCP, Oracle VPS, Hetzner, or homelab.</p>
   </section>
 
+  <section>
+    <p class="eyebrow">Verification &amp; quality (v0.2.3)</p>
+    <h2>Tested end-to-end across all three spaces</h2>
+    <p class="section-note">Verified before release with unit, pipeline, strict mode-isolation, and Streamlit <span class="mono">AppTest</span> smoke suites.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Pytest &amp; AppTest Suite</h3>
+        <p><span class="mono">476 passed, 5 skipped</span> &mdash; full coverage including <span class="mono">AppTest</span> smoke suite across Defence, Business, and Personal spaces.</p>
+      </div>
+      <div class="card">
+        <h3>Static Analysis</h3>
+        <p><span class="mono">ruff check .</span> (exit 0) and <span class="mono">mypy threat_horizon/</span> (exit 0) enforced across the codebase.</p>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <p style="margin:0 0 4px;font-family:var(--sans);font-weight:640;color:var(--ink)">Threat Horizon</p>
     <div class="links">
-      <a href="https://github.com/Moon-Knight13/threat-horizon">GitHub</a>
-      <span>docs/bmad/PRD/ui-ux-v2-spec.md</span>
-      <span>docs/bmad/PRD/index.md</span>
-      <span>docs/bmad/ARCHITECTURE/index.md</span>
-      <span>docs/bmad/TESTING.md</span>
+      <a href="https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=defence" target="_blank" rel="noopener">Live Dashboard (Cloud Run)</a>
+      <a href="https://github.com/Moon-Knight13/threat-horizon" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Moon-Knight13/threat-horizon/blob/main/docs/bmad/PRD/ui-ux-v2-spec.md" target="_blank" rel="noopener">UI/UX v2 Spec</a>
+      <a href="https://github.com/Moon-Knight13/threat-horizon/blob/main/docs/bmad/PRD/index.md" target="_blank" rel="noopener">PRD</a>
+      <a href="https://github.com/Moon-Knight13/threat-horizon/blob/main/docs/bmad/ARCHITECTURE/index.md" target="_blank" rel="noopener">Architecture</a>
+      <a href="https://github.com/Moon-Knight13/threat-horizon/blob/main/docs/bmad/TESTING.md" target="_blank" rel="noopener">Testing</a>
     </div>
     <p class="fine">Built by MoonKnight13. Apache-2.0 license. This is a portfolio project — maintained, live, demonstrating capability.</p>
   </footer>

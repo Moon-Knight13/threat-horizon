@@ -4,6 +4,9 @@
 [![semgrep](https://github.com/Moon-Knight13/threat-horizon/actions/workflows/semgrep.yml/badge.svg?branch=main)](https://github.com/Moon-Knight13/threat-horizon/actions/workflows/semgrep.yml)
 [![secret-scan](https://github.com/Moon-Knight13/threat-horizon/actions/workflows/secret-scan.yml/badge.svg?branch=main)](https://github.com/Moon-Knight13/threat-horizon/actions/workflows/secret-scan.yml)
 
+> **Live Dashboard (`v0.2.3` on Cloud Run):** **[Defence Commander Flagship](https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=defence)** · [Business Risk & ROI](https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=business) · [Personal Homelab & Career](https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=personal)  
+> **Interactive Explainer (GitHub Pages):** **[https://moon-knight13.github.io/threat-horizon/](https://moon-knight13.github.io/threat-horizon/)**
+
 **The Problem:** Commanders and watch desks are overwhelmed by fragmented single-domain alerts and unverified OSINT/info-ops noise, with no unified way to see how cyber, geopolitical, and information threats converge on their strategic aim—or whether their actions actually reduced risk.
 
 Threat Horizon answers the Commander's core question in under 30 seconds:
@@ -14,7 +17,7 @@ Threat Horizon answers the Commander's core question in under 30 seconds:
 
 ## Commander's 3-Step Loop & Closed-Loop "Did It Move?" Workflow
 
-1. **Overview — Geographic Picture & Top 3 Priority Threats:** Set your **Theatre / Area of Interest** and **Strategic Aim** (`Force Protection`, `Civil Stability & Unrest`, `Cyber & Critical Infrastructure`, `All-Domain Readiness`). View the dark-themed Carto geographic operational picture with cluster hotspots and Domain Colour Legend, followed by the **Top 3 Priority Threats** with plain-English "So What?" mission impact and **Drill Down: Lineage & Evidence**.
+1. **Overview — Geographic Picture & Top 3 Priority Threats:** Set your **Theatre / Area of Interest** and **Strategic Aim** (`Force Protection`, `Civil Stability & Unrest`, `Cyber & Critical Infrastructure`, `All-Domain Readiness`) using the focus scorer (with honest fallback when no cluster matches). View the keyless **Carto dark-matter** operational picture with cluster hotspots and Domain Colour Legend, followed by the **Top 3 Priority Threats** with plain-English "So What?" mission impact and **Drill Down: Lineage & Evidence**.
 2. **Analyst Drill-Down:** Inspect ranked clusters (`Clusters & Evidence`), 6-domain Grabo Indicators & Warnings (`I&W Indicators`), and per-cluster constituent events, entities, ATT&CK / DISARM Red tags, and source URLs (`Detail & Attribution`).
 3. **Actions & "Did It Move?" (Closed-Loop Feedback):** Order unified **D3FEND + DISARM Blue** countermeasures with persistent state, pin a threat narrative, and measure pre/post **tone, volume, contradiction, and I&W deltas** (`effective` / `mixed` / `ineffective` / `awaiting post-action data`).
 
@@ -25,7 +28,7 @@ Threat Horizon never blurs live intelligence with exercise or simulated data:
 | Feed Mode | Provenance Badge | What It Loads |
 |---|---|---|
 | **`Live Operations (NOW)`** *(default)* | `LIVE OSINT` | Pure real-time unclassified OSINT from the API (`NVD/CVE`, `CISA KEV`, `GDELT`, `HackerNews`, `Gov CERT RSS ×5`, `Arbeitnow`). Never mixed with historical replays. |
-| **`Historical Replay (Golden Thread Exercise)`** | `EXERCISE MODE: HISTORICAL REPLAY` / `SIMULATED OPERATIONAL FEED` | Documented historical multi-domain scenario (`data/scenarios/judge_demo_scenario.json`) with a `T-48h → T-0 → T+24h` timeline scrubber demonstrating where restricted operational feeds plug in. |
+| **`Historical Replay (Golden Thread Exercise)`** | `EXERCISE MODE: HISTORICAL REPLAY` / `SIMULATED OPERATIONAL FEED` | Documented historical multi-domain scenario (`data/scenarios/judge_demo_scenario.json`) with a top-level interactive 3-step Exercise Timeline (`T-48h Early I&W` → `T-0 Decision Point` → `T+24h Post-Action Outcome`), `Advance Timeline →` button, and progressive map/event storytelling demonstrating where restricted operational feeds plug in. |
 
 ## Core Capabilities
 
@@ -39,11 +42,11 @@ Threat Horizon never blurs live intelligence with exercise or simulated data:
 
 ## Three Spaces
 
-| Space | Persona & Question Answered | Value Metric |
-|-------|-----------------------------|--------------|
-| **Defence** *(Flagship)* | Security / Defence Commander — *What threatens my strategic aim & theatre right now, what should I order, and did it move?* | Imposed cost on adversary & I&W delta |
-| **Business** | Risk / CISO Lead — *What is our GBP £ financial exposure across domains, and which remediation delivers the highest ROI?* | GBP £ impact estimate |
-| **Personal** | Solo Practitioner / Engineer — *What threatens my homelab/stack today, and what skills or career moves should I prioritise?* | Opportunity + risk score |
+| Space | Live Link | Persona & Question Answered | Value Metric |
+|-------|-----------|-----------------------------|--------------|
+| **Defence** *(Flagship)* | [Open Defence](https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=defence) | Security / Defence Commander — *What threatens my strategic aim & theatre right now, what should I order, and did it move?* | Imposed cost on adversary & I&W delta |
+| **Business** | [Open Business](https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=business) | Risk / CISO Lead — *What is our GBP £ financial exposure across domains, and which remediation delivers the highest ROI?* | GBP £ impact estimate |
+| **Personal** | [Open Personal](https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=personal) | Solo Practitioner / Engineer — *What threatens my homelab/stack today, and what skills or career moves should I prioritise?* | Opportunity + risk score |
 
 Same engine, three lenses.
 
@@ -133,7 +136,9 @@ See [docs/bmad/PRD/index.md](docs/bmad/PRD/index.md) for full requirements and [
 
 ## Project Status
 
-**Stage:** UI/UX v2 Commander Operational Loop active — Live OSINT pipeline deployed, Defence flagship loop, strict Live NOW vs Historical Replay isolation, and Closed-Loop "Did It Move?" tracking.
+**Stage (`v0.2.3`):** Live on Cloud Run — [Defence Flagship](https://threat-horizon-dashboard-qpwv4iiela-nw.a.run.app/?space=defence) · [GitHub Pages Explainer](https://moon-knight13.github.io/threat-horizon/). Strict `Live Operations (NOW)` vs `Historical Replay (Golden Thread)` mode isolation, top-level 3-step Exercise Timeline (`T-48h Early I&W` → `T-0 Decision Point` → `T+24h Post-Action Outcome`), Commander Strategic Aim & Theatre focus scorer, keyless Carto dark-matter map, and Closed-Loop `"Did It Move?"` tracking.
+
+**Verification:** `476 passed, 5 skipped` (`pytest tests/`, including `AppTest` smoke suite across all 3 spaces) · `ruff check .` exit 0 · `mypy threat_horizon/` exit 0.
 
 ## License
 
