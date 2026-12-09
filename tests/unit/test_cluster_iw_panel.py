@@ -9,6 +9,7 @@ import pytest
 
 from threat_horizon.dashboard.components.cluster_panel import (
     rank_clusters,
+    render_cluster_drilldown,
     render_cluster_panel,
 )
 from threat_horizon.dashboard.components.iw_panel import (
@@ -21,8 +22,13 @@ from threat_horizon.models.cluster import (
     ThreatCluster,
     TriangulationScore,
 )
-from threat_horizon.models.enums import Domain, WarningLevel
-from threat_horizon.models.event import Entity
+from threat_horizon.models.enums import Domain, SourceGrade, WarningLevel
+from threat_horizon.models.event import (
+    Entity,
+    EventFreshness,
+    FrameworkMapping,
+    UnifiedEvent,
+)
 
 
 class _Ctx:
@@ -34,7 +40,7 @@ class _Ctx:
 
 
 class FakeStreamlit:
-    """Lightweight Streamlit stub recording dataframe, metric, and banner calls."""
+    """Lightweight Streamlit stub recording dataframe, metric, markdown, and banner calls."""
 
     def __init__(self) -> None:
         self.dataframes: list[dict[str, Any]] = []
@@ -44,9 +50,17 @@ class FakeStreamlit:
         self.errors: list[str] = []
         self.successes: list[str] = []
         self.subheaders: list[str] = []
+        self.markdowns: list[str] = []
+        self.captions: list[str] = []
 
     def subheader(self, text: str) -> None:
         self.subheaders.append(text)
+
+    def markdown(self, text: str, **kwargs: Any) -> None:
+        self.markdowns.append(text)
+
+    def caption(self, text: str) -> None:
+        self.captions.append(text)
 
     def info(self, text: str) -> None:
         self.infos.append(text)
@@ -134,7 +148,54 @@ class TestClusterPanel:
         assert [r["id"] for r in rows] == ["c-high-rel", "c-high-conf"]
         assert len(st.dataframes) == 1
         df_kwargs = st.dataframes[0]["kwargs"]
-        assert list(df_kwargs["column_order"]) == ["title", "domains", "confidence", "relevance"]
+        assert list(df_kwargs["column_order"]) == [
+            "title",
+            "domains",
+            "warning_level",
+            "confidence",
+            "relevance",
+        ]
+
+    def test_defence_and_business_hide_relevance_and_format_confidence(self) -> None:
+        c1 = _make_cluster(
+            "c-high-conf",
+            confidence=0.88,
+            domains=[Domain.CYBER, Domain.FINANCIAL],
+            entity_value="CVE-2024-1709",
+            personal=None,
+        )
+        for space in (SpaceName.DEFENCE, SpaceName.BUSINESS):
+            st = FakeStreamlit()
+            render_cluster_panel([c1], space=space, st_module=st)
+            assert len(st.dataframes) == 1
+            df_entry = st.dataframes[0]
+            column_order = list(df_entry["kwargs"]["column_order"])
+            assert "relevance" not in column_order
+            assert "warning_level" in column_order
+            assert df_entry["data"][0]["confidence"] == "88%"
+            assert df_entry["data"][0]["warning_level"] == WarningLevel.ROUTINE.value
+
+    def test_progress_column_config_used_when_available(self) -> None:
+        class _FakeColConfig:
+            @staticmethod
+            def ProgressColumn(label: str, **kwargs: Any) -> dict[str, Any]:  # noqa: N802
+                return {"type": "progress", "label": label, **kwargs}
+
+        st = FakeStreamlit()
+        st.column_config = _FakeColConfig()  # type: ignore[attr-defined]
+        c1 = _make_cluster(
+            "c-1",
+            confidence=0.75,
+            domains=[Domain.CYBER],
+            entity_value="CVE-2024-1709",
+        )
+        render_cluster_panel([c1], space=SpaceName.DEFENCE, st_module=st)
+
+        df_entry = st.dataframes[0]
+        assert df_entry["data"][0]["confidence"] == 75.0
+        col_cfg = df_entry["kwargs"]["column_config"]
+        assert col_cfg["confidence"]["type"] == "progress"
+        assert col_cfg["confidence"]["max_value"] == 100
 
     def test_business_and_defence_spaces_rank_by_confidence_descending(self) -> None:
         c1 = _make_cluster(
@@ -217,3 +278,161 @@ class TestIWPanel:
         assert st.metrics == []
         assert result["cross_domain_escalation"] is False
         assert any("Awaiting first correlation cycle" in msg for msg in st.infos)
+
+
+def _make_event(
+    event_id: str,
+    *,
+    source: str = "cisa_kev",
+    grade: SourceGrade = SourceGrade.A,
+    domain: Domain = Domain.CYBER,
+    title: str = "Exploitation of Edge Appliance",
+    url: str | None = "https://example.org/advisory",
+    entities: list[Entity] | None = None,
+    frameworks: list[FrameworkMapping] | None = None,
+) -> UnifiedEvent:
+    now = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
+    return UnifiedEvent(
+        id=event_id,
+        source=source,
+        source_grade=grade,
+        domain=domain,
+        event_type="advisory",
+        title=title,
+        summary="Observed active exploitation and coordinated narrative amplification.",
+        url=url,
+        entities=entities or [],
+        timestamp=now,
+        ingested_at=now,
+        freshness=EventFreshness(
+            fetched_at=now,
+            source_lag=now - now,
+            status="live",
+            next_poll=now,
+        ),
+        frameworks=frameworks or [],
+    )
+
+
+@pytest.mark.unit
+class TestClusterDrilldown:
+    """Verify analyst drill-down helper for constituent events, tags, and lineage URLs."""
+
+    def test_renders_constituent_events_grades_entities_frameworks_and_urls(self) -> None:
+        now = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
+        cluster = ThreatCluster(
+            id="cluster-1",
+            events=["evt-1", "evt-2"],
+            entities=[Entity(type="cve", value="CVE-2024-1709", confidence=1.0)],
+            domains=[Domain.CYBER, Domain.INFO_OPS],
+            triangulation=TriangulationScore(
+                source_independence=0.85,
+                domain_spread=0.7,
+                temporal_coherence=0.9,
+                contradiction_bonus=0.0,
+                grade_weight=0.9,
+                confidence=0.84,
+                importance="high",
+            ),
+            warning_level=WarningLevel.HIGH,
+            created_at=now,
+            updated_at=now,
+        )
+        evt1 = _make_event(
+            "evt-1",
+            source="cisa_kev",
+            grade=SourceGrade.A,
+            domain=Domain.CYBER,
+            title="CISA KEV Advisory",
+            url="https://www.cisa.gov/kev/CVE-2024-1709",
+            entities=[Entity(type="actor", value="APT28", confidence=0.9)],
+            frameworks=[
+                FrameworkMapping(
+                    framework="ATT&CK",
+                    technique_id="T1190",
+                    technique_name="Exploit Public-Facing Application",
+                )
+            ],
+        )
+        evt2 = _make_event(
+            "evt-2",
+            source="gdelt_gkg",
+            grade=SourceGrade.B,
+            domain=Domain.INFO_OPS,
+            title="Coordinated Narrative Surge",
+            url="https://gdeltproject.org/story/123",
+            frameworks=[
+                FrameworkMapping(
+                    framework="DISARM",
+                    technique_id="T0049",
+                    technique_name="Flood Information Space",
+                )
+            ],
+        )
+        unrelated = _make_event(
+            "evt-99",
+            source="hn",
+            grade=SourceGrade.C,
+            title="Unrelated Event",
+            url="https://news.ycombinator.com/item?id=99",
+        )
+        st = FakeStreamlit()
+
+        result = render_cluster_drilldown(cluster, [evt1, evt2, unrelated], st_module=st)
+
+        rendered = "\n".join(st.subheaders + st.markdowns + st.captions)
+        assert result["cluster_id"] == "cluster-1"
+        assert result["event_count"] == 2
+        assert "CISA KEV Advisory" in rendered
+        assert "Coordinated Narrative Surge" in rendered
+        assert "Unrelated Event" not in rendered
+        assert "[A]" in rendered
+        assert "[B]" in rendered
+        assert "CVE-2024-1709" in rendered
+        assert "APT28" in rendered
+        assert "ATT&CK" in rendered
+        assert "T1190" in rendered
+        assert "DISARM" in rendered
+        assert "T0049" in rendered
+        assert "https://www.cisa.gov/kev/CVE-2024-1709" in rendered
+        assert "https://gdeltproject.org/story/123" in rendered
+
+    def test_renders_mapping_cluster_and_dict_events(self) -> None:
+        cluster = {
+            "id": "cluster-dict",
+            "title": "Edge Botnet Campaign",
+            "events": ["e-1"],
+            "entities": [{"type": "cve", "value": "CVE-2025-0001"}],
+            "domains": ["cyber"],
+            "triangulation": {"confidence": 0.72},
+            "warning_level": "ELEVATED",
+        }
+        events = [
+            {
+                "id": "e-1",
+                "source": "ncsc_uk",
+                "source_grade": "A",
+                "domain": "cyber",
+                "title": "NCSC Alert",
+                "summary": "Active scanning observed.",
+                "url": "https://ncsc.gov.uk/alert/1",
+                "entities": [],
+                "frameworks": [{"framework": "ATT&CK", "technique_id": "T1595"}],
+            }
+        ]
+        st = FakeStreamlit()
+
+        result = render_cluster_drilldown(cluster, events, st_module=st)
+        rendered = "\n".join(st.subheaders + st.markdowns + st.captions)
+        assert result["event_count"] == 1
+        assert "Edge Botnet Campaign" in rendered
+        assert "NCSC Alert" in rendered
+        assert "[A]" in rendered
+        assert "T1595" in rendered
+        assert "https://ncsc.gov.uk/alert/1" in rendered
+
+    def test_none_cluster_shows_info_message(self) -> None:
+        st = FakeStreamlit()
+        result = render_cluster_drilldown(None, [], st_module=st)
+        assert result == {}
+        assert any("select a cluster" in msg.lower() for msg in st.infos)
