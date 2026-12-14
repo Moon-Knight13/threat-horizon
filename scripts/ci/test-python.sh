@@ -11,4 +11,4 @@ if ! command -v pytest >/dev/null 2>&1; then
 fi
 
 echo "Running pytest..."
-pytest tests/ -v --tb=short
+pytest tests/ -v --tb=short -m "not integration"

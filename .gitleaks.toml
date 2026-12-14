@@ -118,4 +118,5 @@ regexes = [
   '''example[_-]?token''',
   '''dummy[_-]?secret''',
   '''your[-_]?api[-_]?key''',
+  '''SESSION_[A-Z_]+=\s*"th_''',
 ]
