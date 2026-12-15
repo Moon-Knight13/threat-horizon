@@ -101,7 +101,7 @@ MAPPINGS=(
 )
 
 # ── Evaluate mappings ───────────────────────────────────────────────────────
-declare -A warnings  # doc → list of reasons
+declare -A warnings=()  # doc → list of reasons
 
 i=0
 while [[ $i -lt ${#MAPPINGS[@]} ]]; do
