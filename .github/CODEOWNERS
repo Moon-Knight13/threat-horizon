@@ -1,7 +1,4 @@
-# CODEOWNERS — populate before running scripts/bootstrap-github-settings.sh
-# Without real owners, the "require code owner reviews" branch protection has no effect.
-# Replace @your-org/your-team with actual GitHub users or teams.
-#
+# CODEOWNERS
 # Docs: https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 
 # Default: all files require a review
